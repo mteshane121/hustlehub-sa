@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Montserrat:wght@700;800;900&display=swap');
+
+.intro-page {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  color: #f8fafc;
+  font-family: 'Barlow', sans-serif;
+}
+
+.intro-bg,
+.intro-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.intro-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.34) saturate(1.05);
+  transform: scale(1.06);
+}
+
+.intro-overlay {
+  background:
+    radial-gradient(circle at top left, rgba(38, 226, 235, 0.16), transparent 28%),
+    linear-gradient(180deg, rgba(7, 16, 24, 0.62), rgba(4, 10, 17, 0.94));
+}
+
+.intro-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.intro-card {
+  width: min(520px, 100%);
+  padding: 1.4rem;
+  border-radius: 1.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(7, 16, 24, 0.78);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: grid;
+  gap: 1rem;
+}
+
+.intro-badge {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(38, 226, 235, 0.12);
+  color: #d9fbff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.intro-icon {
+  width: 4rem;
+  height: 4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.1rem;
+  background: rgba(38, 226, 235, 0.12);
+  color: #26e2eb;
+}
+
+.intro-card h1 {
+  margin: 0;
+  font-family: 'Montserrat', sans-serif;
+  font-size: clamp(2.2rem, 8vw, 3.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.intro-card p {
+  margin: 0;
+  color: #a5b7c7;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.intro-points {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.intro-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 0.9rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: #e2edf7;
+}
+
+.intro-point-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: 0.25rem;
+  border-radius: 999px;
+  background: #26e2eb;
+  flex-shrink: 0;
+}
+
+.intro-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.intro-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.intro-progress-dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.intro-progress-dot.is-active {
+  background: #26e2eb;
+}
+
+.intro-next-btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 0.9rem 1.2rem;
+  background: linear-gradient(90deg, #12cbd5, #26e2eb);
+  color: #03212c;
+  font-family: inherit;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+@media (max-width: 640px) {
+  .intro-card {
+    padding: 1.1rem;
+    border-radius: 1.25rem;
+  }
+}

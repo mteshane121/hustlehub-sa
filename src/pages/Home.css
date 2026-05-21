@@ -1,0 +1,349 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;800&display=swap');
+
+.hydro-home {
+  --cyan: #19daf7;
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #edf9ff;
+  background:
+    radial-gradient(circle at 50% 74%, rgba(25, 218, 247, 0.16), transparent 22rem),
+    linear-gradient(180deg, #071015 0%, #081118 48%, #081018 100%);
+  isolation: isolate;
+}
+
+.hydro-home__backdrop,
+.hydro-home__overlay,
+.hydro-home__glow {
+  position: absolute;
+  inset: 0;
+}
+
+.hydro-home__backdrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+  opacity: 0.28;
+  filter: grayscale(0.32) saturate(0.78) brightness(0.34);
+  transform: scale(1.1);
+}
+
+.hydro-home__overlay {
+  background:
+    linear-gradient(180deg, rgba(4, 10, 14, 0.88) 0%, rgba(4, 10, 14, 0.56) 28%, rgba(4, 10, 14, 0.5) 68%, rgba(4, 10, 14, 0.96) 100%),
+    linear-gradient(90deg, rgba(4, 10, 14, 0.82) 0%, rgba(4, 10, 14, 0.24) 18%, rgba(4, 10, 14, 0.24) 82%, rgba(4, 10, 14, 0.82) 100%);
+}
+
+.hydro-home__overlay::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(25, 218, 247, 0.34), transparent);
+}
+
+.hydro-home__overlay::after {
+  content: '';
+  position: absolute;
+  inset: auto -8% -10% auto;
+  width: 74%;
+  height: 34%;
+  border: 1px solid rgba(25, 218, 247, 0.12);
+  border-radius: 50%;
+  filter: blur(0.4px);
+  opacity: 0.55;
+}
+
+.hydro-home__glow {
+  pointer-events: none;
+  filter: blur(100px);
+}
+
+.hydro-home__glow--top {
+  top: -12%;
+  left: 50%;
+  width: 28rem;
+  height: 16rem;
+  margin-left: -14rem;
+  background: rgba(25, 218, 247, 0.11);
+}
+
+.hydro-home__glow--bottom {
+  top: auto;
+  bottom: -8rem;
+  left: 50%;
+  width: 34rem;
+  height: 18rem;
+  margin-left: -17rem;
+  background: rgba(25, 218, 247, 0.09);
+}
+
+.hydro-home__content {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: min(100%, 54rem);
+  margin: 0 auto;
+  padding: 2rem 1rem 2rem;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.hydro-home__topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hydro-home__brand {
+  border: 0;
+  background: none;
+  color: #eff8ff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-align: left;
+}
+
+.hydro-home__brand-tagline {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.58rem, 1.5vw, 0.95rem);
+  text-transform: uppercase;
+  letter-spacing: 0.38em;
+  color: rgba(212, 222, 229, 0.48);
+}
+
+.hydro-home__locale {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 1.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 16, 23, 0.42);
+  color: rgba(229, 240, 246, 0.86);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+  cursor: pointer;
+}
+
+.hydro-home__locale-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.hydro-home__hero {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  padding: 2rem 0 2.6rem;
+}
+
+.hydro-home__centerpiece {
+  width: min(100%, 43rem);
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1.8rem;
+  margin-bottom: 3rem;
+}
+
+.hydro-home__logo-stack {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+}
+
+.hydro-home__message {
+  display: grid;
+  gap: 1rem;
+}
+
+.hydro-home__title {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2rem, 5.2vw, 3.55rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.05em;
+  color: rgba(241, 247, 250, 0.94);
+}
+
+.hydro-home__title-accent {
+  color: var(--cyan);
+  text-shadow: 0 0 24px rgba(25, 218, 247, 0.14);
+}
+
+.hydro-home__summary {
+  margin: 0 auto;
+  max-width: 38rem;
+  color: rgba(222, 231, 237, 0.72);
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  line-height: 1.55;
+}
+
+.hydro-home__actions {
+  width: min(100%, 39rem);
+  display: grid;
+  gap: 1rem;
+}
+
+.hydro-home__cta {
+  min-height: 4.9rem;
+  border-radius: 1.12rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1rem, 2.8vw, 1.3rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  cursor: pointer;
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.hydro-home__cta:hover {
+  transform: translateY(-2px);
+}
+
+.hydro-home__cta--primary {
+  border: 1px solid rgba(95, 239, 255, 0.78);
+  background: rgba(7, 15, 22, 0.78);
+  color: #ebfbff;
+  box-shadow:
+    0 0 34px rgba(25, 218, 247, 0.12),
+    0 0 0 1px rgba(95, 239, 255, 0.18) inset;
+}
+
+.hydro-home__cta--secondary {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(10, 18, 25, 0.34);
+  color: rgba(240, 245, 249, 0.92);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+}
+
+.hydro-home__footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding-top: 1rem;
+}
+
+.hydro-home__footer::before,
+.hydro-home__footer::after {
+  content: '';
+  flex: 1 1 0;
+  max-width: 8.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+}
+
+.hydro-home__footer-copy {
+  margin: 0;
+  text-align: center;
+  text-transform: uppercase;
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(0.66rem, 1.6vw, 0.96rem);
+  letter-spacing: 0.22em;
+  color: rgba(220, 229, 235, 0.64);
+}
+
+.hydro-home__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+
+.hydro-home__modal-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(4, 10, 14, 0.72);
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+}
+
+.hydro-home__modal-shell {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 28rem);
+}
+
+@media (max-width: 640px) {
+  .hydro-home__content {
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
+  }
+
+  .hydro-home__locale {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 1.2rem;
+  }
+
+  .hydro-home__brand {
+    gap: 0.65rem;
+  }
+
+  .hydro-home__brand-tagline {
+    letter-spacing: 0.26em;
+  }
+
+  .hydro-home__cta {
+    min-height: 4.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hydro-home__centerpiece {
+    gap: 1.5rem;
+    margin-bottom: 2.5rem;
+  }
+}
+
+@media (max-width: 460px) {
+  .hydro-home__brand-tagline {
+    font-size: 0.54rem;
+    letter-spacing: 0.18em;
+  }
+
+  .hydro-home__centerpiece {
+    gap: 1.2rem;
+    margin-bottom: 2.1rem;
+  }
+
+  .hydro-home__title {
+    font-size: 1.82rem;
+  }
+
+  .hydro-home__summary {
+    font-size: 0.94rem;
+  }
+
+  .hydro-home__footer::before,
+  .hydro-home__footer::after {
+    max-width: 4rem;
+  }
+}

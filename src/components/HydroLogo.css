@@ -1,0 +1,54 @@
+.hydro-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.hydro-logo__mark {
+  display: block;
+  filter:
+    drop-shadow(0 0 14px rgba(25, 218, 247, 0.2))
+    drop-shadow(0 0 26px rgba(25, 218, 247, 0.08));
+}
+
+.hydro-logo__wordmark {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: #f4fbff;
+}
+
+.hydro-logo--small .hydro-logo__mark {
+  width: 2rem;
+  height: 2rem;
+}
+
+.hydro-logo--small .hydro-logo__wordmark {
+  font-size: 0.95rem;
+}
+
+.hydro-logo--medium .hydro-logo__mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.hydro-logo--medium .hydro-logo__wordmark {
+  font-size: 1.05rem;
+}
+
+.hydro-logo--large {
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.hydro-logo--large .hydro-logo__mark {
+  width: min(13rem, 34vw);
+  height: auto;
+}
+
+.hydro-logo--large .hydro-logo__wordmark {
+  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  font-weight: 500;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+}

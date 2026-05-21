@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="none" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="drop-fill" x1="21" x2="44" y1="8" y2="57" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7CF8FF" />
+      <stop offset=".45" stop-color="#2BE6F3" />
+      <stop offset="1" stop-color="#0898CF" />
+    </linearGradient>
+    <linearGradient id="bolt-fill" x1="31" x2="41" y1="18" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F9FFFF" />
+      <stop offset="1" stop-color="#68F7FF" />
+    </linearGradient>
+    <linearGradient id="wave-fill" x1="22" x2="45" y1="44" y2="54" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E5FDFF" />
+      <stop offset="1" stop-color="#8EFAFF" />
+    </linearGradient>
+  </defs>
+
+  <path fill="url(#drop-fill)" d="M32 6C25.6 14.1 16 26.4 16 39.2 16 51.3 23.3 60 32 60c8.7 0 16-8.7 16-20.8C48 26.4 38.4 14.1 32 6Z"/>
+  <path fill="url(#bolt-fill)" d="m36.1 19.3-6.9 14.6h5.1L30 46l11.7-15.2h-5.6l5.1-11.5h-5.1Z"/>
+  <path fill="url(#wave-fill)" d="M21 49c3.9-3.3 7.8-3.7 11-1.2 3.1 2.4 6.4 3.2 10.6 1.2v4.9c-3.1 2.7-6.8 4.1-10.6 4.1-4.1 0-7.8-1.4-11-4.1V49Z"/>
+  <path stroke="#E8FFFF" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".95" stroke-width="2.8" d="M23 49c2.8-1.8 5.7-1.8 8.5.3 3 2.3 6 2.9 9.4 1"/>
+</svg>

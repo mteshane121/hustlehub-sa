@@ -1,0 +1,117 @@
+.menu-table-page {
+  min-height: 100vh;
+  background:
+    linear-gradient(180deg, rgba(12, 23, 35, 0.88) 0%, rgba(5, 12, 20, 0.96) 100%),
+    url('/assets/pipes_flow.png') center / cover no-repeat;
+  padding: clamp(1rem, 2.6vw, 2.4rem);
+}
+
+.menu-table-shell {
+  width: min(1100px, 100%);
+  margin: 2.6rem auto 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.menu-table-head {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.menu-table-kicker {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 0.7rem;
+  color: rgba(139, 229, 255, 0.86);
+}
+
+.menu-table-head h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.3vw, 2.4rem);
+  color: #eef9ff;
+}
+
+.menu-table-head p {
+  margin: 0;
+  color: rgba(205, 224, 238, 0.84);
+}
+
+.menu-table-card {
+  border: 1px solid rgba(194, 224, 242, 0.2);
+  border-radius: 1rem;
+  background: rgba(3, 14, 24, 0.8);
+  backdrop-filter: blur(8px);
+  padding: clamp(0.72rem, 1.6vw, 1rem);
+}
+
+.menu-table-card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.74rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: rgba(166, 230, 255, 0.94);
+}
+
+.menu-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.menu-table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+}
+
+.menu-table-wrap th,
+.menu-table-wrap td {
+  text-align: left;
+  padding: 0.72rem 0.66rem;
+  border-bottom: 1px solid rgba(181, 214, 233, 0.12);
+  font-size: 0.82rem;
+}
+
+.menu-table-wrap th {
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 0.66rem;
+  color: rgba(154, 207, 231, 0.9);
+}
+
+.menu-table-wrap td {
+  color: rgba(229, 241, 250, 0.9);
+}
+
+.menu-table-wrap tbody tr:hover td {
+  background: rgba(34, 112, 151, 0.16);
+}
+
+.menu-table-ai-btn {
+  justify-self: start;
+  border: 1px solid rgba(157, 223, 244, 0.4);
+  border-radius: 999px;
+  background: rgba(8, 32, 50, 0.74);
+  color: #e6f7ff;
+  padding: 0.52rem 0.82rem;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.menu-table-ai-btn:hover {
+  background: rgba(17, 54, 79, 0.82);
+}
+
+@media (max-width: 720px) {
+  .menu-table-shell {
+    margin-top: 2.2rem;
+  }
+}
