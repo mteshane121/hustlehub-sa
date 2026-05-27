@@ -11,7 +11,6 @@ export const initialDashboardUiState = {
   mapStyle: 'satellite',
   mapZoom: 1,
   selectedMapPinId: '',
-  selectedChartPoint: null,
 };
 
 export function dashboardUiReducer(state, action) {
@@ -53,15 +52,6 @@ export function dashboardUiReducer(state, action) {
         ...state,
         selectedMapPinId: action.pinId,
         mapZoom: action.zoom ?? 2.05,
-      };
-    case 'setSelectedChartPoint':
-      return { ...state, selectedChartPoint: action.value };
-    case 'syncProfile':
-      return {
-        ...state,
-        selectedMapPinId: '',
-        mapZoom: 1,
-        selectedChartPoint: action.value,
       };
     default:
       return state;

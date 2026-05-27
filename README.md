@@ -8,10 +8,19 @@ HydroAlert is a Vite + React website for exploring utility outage data, checking
    `npm install`
 2. Start the dev server:
    `npm run dev`
-3. Create a production build:
+3. Optional: start the local WebSocket server for real-time report syncing:
+   `npm run realtime:server`
+4. Create a production build:
    `npm run build`
-4. Preview the production build:
+5. Preview the production build:
    `npm run preview`
+
+## Real-time WebSockets
+
+- The app now supports live syncing for `Community Reports` and `Outage Reporting`.
+- By default, the frontend tries to connect to `ws://localhost:8787`.
+- You can override the socket endpoint with `VITE_WS_URL` in a local `.env` file. See [.env.example](./.env.example).
+- When the WebSocket server is offline, the app still works in local-only mode and stores reports in `localStorage`.
 
 ## Project structure
 

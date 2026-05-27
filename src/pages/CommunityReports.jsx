@@ -1,12 +1,19 @@
 import { ArrowLeft, Camera, CheckCircle2, ThumbsUp } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
 import BannerAd from '../components/BannerAd';
 import HydroLogo from '../components/HydroLogo';
 import NativeAdCard from '../components/NativeAdCard';
+import { useRealtime } from '../context/RealtimeContext';
 import { getLocationDetails, getLocationLibrary } from '../data/utilityFeatures';
-import { addStructuredReport, getReportVotes, getStructuredReports, upvoteStructuredReport } from '../utils/featureStore';
+import {
+  addStructuredReport,
+  COMMUNITY_REPORTS_UPDATED_EVENT,
+  getReportVotes,
+  getStructuredReports,
+  upvoteStructuredReport,
+} from '../utils/featureStore';
 import './FeaturePages.css';
 
 const WATER_OPTIONS = ['On', 'Low pressure', 'Off'];
@@ -14,14 +21,26 @@ const POWER_OPTIONS = ['On', 'Stage 2', 'Stage 3', 'Stage 4', 'Off'];
 
 export default function CommunityReports() {
   const navigate = useNavigate();
+  const { clientId, connectionStatus, publishCommunityReport } = useRealtime();
   const [locationId, setLocationId] = useState('joburg_home');
   const [waterStatus, setWaterStatus] = useState('Off');
   const [electricityStatus, setElectricityStatus] = useState('Stage 4');
   const [photoPreview, setPhotoPreview] = useState('');
   const [votes, setVotes] = useState(getReportVotes);
   const [reports, setReports] = useState(getStructuredReports);
+  const [submitStatus, setSubmitStatus] = useState('');
 
   const locationOptions = useMemo(() => getLocationLibrary(), []);
+
+  useEffect(() => {
+    const syncReports = () => {
+      setReports(getStructuredReports());
+      setVotes(getReportVotes());
+    };
+
+    window.addEventListener(COMMUNITY_REPORTS_UPDATED_EVENT, syncReports);
+    return () => window.removeEventListener(COMMUNITY_REPORTS_UPDATED_EVENT, syncReports);
+  }, []);
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -38,10 +57,17 @@ export default function CommunityReports() {
       createdAt: now.toLocaleString(),
       createdAtIso: now.toISOString(),
       source: 'community-report',
+      submittedByClientId: clientId,
     };
 
     addStructuredReport(report);
+    const sentLive = publishCommunityReport(report);
     setReports(getStructuredReports());
+    setSubmitStatus(
+      sentLive
+        ? 'Report submitted and broadcast to connected HydroAlert clients.'
+        : 'Report submitted locally. Live sync will resume when the WebSocket server is connected.',
+    );
     setPhotoPreview('');
   };
 
@@ -66,6 +92,12 @@ export default function CommunityReports() {
             No open chat feed. Users submit only utility status, optional photo support, and the community verifies
             reports with upvotes.
           </p>
+          <div className={`feature-live-status feature-live-status--${connectionStatus}`}>
+            <span className="feature-live-dot" aria-hidden="true" />
+            {connectionStatus === 'connected'
+              ? 'WebSocket live sync connected'
+              : 'WebSocket offline - local mode still works'}
+          </div>
         </section>
 
         <BannerAd />
@@ -139,6 +171,7 @@ export default function CommunityReports() {
               <CheckCircle2 size={16} />
               Submit structured report
             </button>
+            {submitStatus ? <p className="feature-live-copy">{submitStatus}</p> : null}
           </form>
 
           <section className="feature-card">

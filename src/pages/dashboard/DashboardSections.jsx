@@ -12,7 +12,13 @@ import {
 import HydroLogo from '../../components/HydroLogo';
 import { MAP_STYLE_OPTIONS, QUICK_ACTIONS } from './constants';
 import { goTo } from '../../utils/navigation';
-import { getAreaName, getBadgeClass } from './utils';
+import {
+  formatCoordinatePair,
+  buildUtilityAlertFeed,
+  getAreaName,
+  getBadgeClass,
+  hasLocationCoordinates,
+} from './utils';
 
 const HEALTH_CARD_CONFIG = [
   {
@@ -37,7 +43,7 @@ const HEALTH_CARD_CONFIG = [
   },
 ];
 
-export function DashboardTopNav({ onOpenMenu, onFocusSearch, onOpenAccount, onNavigateHome }) {
+export function DashboardTopNav({ onOpenMenu, onOpenAccount, onNavigateHome }) {
   return (
     <nav className="dash-nav">
       <div className="dash-nav-left">
@@ -49,9 +55,6 @@ export function DashboardTopNav({ onOpenMenu, onFocusSearch, onOpenAccount, onNa
         </button>
       </div>
       <div className="dash-nav-right">
-        <button className="dash-icon-btn" type="button" onClick={onFocusSearch}>
-          <Search size={19} />
-        </button>
         <button type="button" className="dash-avatar dash-avatar-btn" onClick={onOpenAccount}>
           <User size={17} color="#26e2eb" />
         </button>
@@ -87,7 +90,6 @@ export function DashboardLocationPanel({
   district,
   gpsError,
   gpsLoading,
-  inputRef,
   searchError,
   searchHint,
   searchLoading,
@@ -124,7 +126,6 @@ export function DashboardLocationPanel({
         <div className="dash-search-input-wrap">
           <Search size={15} className="dash-search-icon" />
           <input
-            ref={inputRef}
             type="text"
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
@@ -204,19 +205,19 @@ export function DashboardHealthCards({ profile, waterReport, electricityReport, 
 
 export function DashboardMapCard({
   activeArea,
+  activeLocation,
+  mapEmbedUrl,
+  mapExternalUrl,
   mapStyle,
-  mapTransform,
+  mapZoomLevel,
   profile,
-  selectedMapPin,
-  selectedMapPinId,
-  userMapPoint,
   onChangeMapStyle,
-  onFocusUserPin,
   onResetMap,
-  onSelectMapPin,
   onZoomIn,
   onZoomOut,
 }) {
+  const leadUpdate = profile.affectedPlaces[0];
+
   return (
     <div className="dash-map-card">
       <div className="dash-map-header">
@@ -251,71 +252,52 @@ export function DashboardMapCard({
           <button type="button" className="dash-map-control-btn is-text" onClick={onResetMap}>
             Reset
           </button>
+          {mapExternalUrl ? (
+            <a className="dash-map-control-btn dash-map-open-link is-text" href={mapExternalUrl} target="_blank" rel="noreferrer">
+              Open map
+            </a>
+          ) : null}
         </div>
 
         <div className="dash-map-viewport">
-          <div className={`dash-map-layer dash-map-layer--${mapStyle}`} style={mapTransform}>
-            <div className="dash-map-grid" aria-hidden="true" />
-            <div className="dash-map-grid dash-map-grid--fine" aria-hidden="true" />
-            <div className="dash-map-river" aria-hidden="true" />
-            <div
-              className="dash-map-ring"
-              aria-hidden="true"
-              style={{ top: profile.map.focus.top, left: profile.map.focus.left }}
-            />
-
-            <button
-              type="button"
-              className="dash-map-user-pin"
-              style={{ top: userMapPoint.top, left: userMapPoint.left }}
-              onClick={onFocusUserPin}
-              title={`Your locked location: ${activeArea}`}
-            >
-              <Navigation size={12} />
-            </button>
-
-            {profile.map.pins.map((pin) => (
-              <button
-                key={pin.id}
-                type="button"
-                className={`dash-map-pin pin-${pin.type} ${selectedMapPinId === pin.id ? 'is-selected' : ''}`}
-                style={{ top: pin.top, left: pin.left }}
-                onClick={() => onSelectMapPin(pin.id)}
-                title={`${pin.place}: ${pin.status}`}
-              >
-                {pin.type === 'water' ? <Droplets size={14} /> : <Zap size={14} />}
-              </button>
-            ))}
-
-            <div className="dash-pulse-wrap" style={{ top: userMapPoint.top, left: userMapPoint.left }}>
-              <div className="dash-pulse-ring" />
-              <div className="dash-pulse-dot" />
+          {mapEmbedUrl ? (
+            <>
+              <iframe
+                title={`Live map for ${activeArea}`}
+                className="dash-map-frame"
+                src={mapEmbedUrl}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+              <div className="dash-map-center-marker" aria-hidden="true">
+                <span className="dash-map-center-pin" />
+                <span className="dash-map-center-shadow" />
+              </div>
+            </>
+          ) : (
+            <div className="dash-map-empty">
+              <Navigation size={18} />
+              <p>Search for a place or tap Detect Me to load the live map.</p>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="dash-map-focus-badge">
-          {selectedMapPin ? `Focused on ${selectedMapPin.place}` : `Centered on ${getAreaName(activeArea)}`}
+          Centered on {getAreaName(activeArea)}
         </div>
 
-        {selectedMapPin ? (
-          <div className="dash-map-selection">
-            <span
-              className={`dash-badge ${getBadgeClass(
-                selectedMapPin.status === 'Stable'
-                  ? 'STABLE'
-                  : selectedMapPin.type === 'water'
-                    ? profile.water.badge
-                    : profile.electricity.badge,
-              )}`}
-            >
-              {selectedMapPin.service}
-            </span>
-            <strong>{selectedMapPin.place}</strong>
-            <p>{selectedMapPin.status}</p>
-            <small>{selectedMapPin.updated}</small>
-          </div>
-        ) : null}
+        <div className="dash-map-location-card">
+          <span className={`dash-badge ${hasLocationCoordinates(activeLocation) ? 'stable' : 'watch'}`}>
+            {hasLocationCoordinates(activeLocation) ? 'Locked' : 'Approximate'}
+          </span>
+          <strong>{activeArea}</strong>
+          <p>{formatCoordinatePair(activeLocation)}</p>
+          <small>
+            {leadUpdate
+              ? `${leadUpdate.service}: ${leadUpdate.status} near ${leadUpdate.place}`
+              : `Zoom ${mapZoomLevel} ${mapStyle === 'satellite' ? 'satellite' : 'standard'} map`}
+          </small>
+        </div>
       </div>
 
       <p className="dash-map-caption">Showing outages near {activeArea}</p>
@@ -349,66 +331,42 @@ export function DashboardAffectedPlacesCard({ affectedPlaces }) {
   );
 }
 
-export function DashboardChartCard({ chartInsight, profile, selectedChartPoint, onSelectChartPoint }) {
-  const chartRows = [
-    {
-      key: 'water',
-      label: 'Water outage rate (%)',
-      bars: profile.chart.waterBars,
-      change: profile.chart.waterChange,
-      dotClassName: 'water',
-      barClassName: 'water-bar',
-    },
-    {
-      key: 'electricity',
-      label: 'Electricity outage rate (%)',
-      bars: profile.chart.electricityBars,
-      change: profile.chart.electricityChange,
-      dotClassName: 'elec',
-      barClassName: 'elec-bar',
-    },
-  ];
+export function DashboardAlertsFeedCard({ activeArea, profile }) {
+  const alertFeed = buildUtilityAlertFeed(profile, activeArea).slice(0, 8);
 
   return (
-    <div className="dash-chart-card">
-      <div className="dash-chart-head">
+    <div className="dash-alert-feed-card">
+      <div className="dash-alert-feed-head">
         <div>
-          <p className="dash-chart-kicker">Weekly trends</p>
-          <h2 className="dash-chart-title">Daily outage rate (7D)</h2>
+          <p className="dash-chart-kicker">Local utility feed</p>
+          <h2 className="dash-chart-title">Water and electricity alerts for {getAreaName(activeArea)}</h2>
         </div>
-        {chartInsight ? (
-          <div className={`dash-chart-insight dash-chart-insight--${chartInsight.tone}`}>
-            <span>{chartInsight.label}</span>
-            <strong>{chartInsight.value}%</strong>
-            <small>{chartInsight.day}</small>
-          </div>
-        ) : null}
+        <span className="dash-alert-feed-chip">Showing live and planned updates</span>
       </div>
 
-      {chartInsight ? <p className="dash-chart-summary">{chartInsight.summary}</p> : null}
+      <p className="dash-chart-summary">
+        This section shows the alerts that matter for your tracked area: current service status, nearby live issues, and planned notices.
+      </p>
 
-      {chartRows.map((row) => (
-        <div key={row.key} className="dash-chart-row">
-          <div className="dash-chart-legend">
-            <span className={`dash-legend-dot ${row.dotClassName}`} />
-            <span className="dash-legend-label">{row.label}</span>
-            <span className={`dash-legend-change ${row.change.tone}`}>{row.change.label}</span>
-          </div>
-          <div className="dash-bars">
-            {row.bars.map((height, index) => (
-              <button
-                key={`${row.key}-${profile.chart.days[index]}`}
-                type="button"
-                className={`dash-bar-col dash-bar-button ${selectedChartPoint?.service === row.key && selectedChartPoint?.index === index ? 'is-selected' : ''}`}
-                onClick={() => onSelectChartPoint({ service: row.key, index })}
-              >
-                <div className={`dash-bar ${row.barClassName}`} style={{ height: `${height}%` }} />
-                <span className="dash-bar-day">{profile.chart.days[index]}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+      <div className="dash-alert-feed-list">
+        {alertFeed.map((item) => (
+          <article key={item.id} className="dash-alert-feed-item">
+            <div className="dash-alert-feed-item-head">
+              <div>
+                <p className="dash-alert-feed-source">{item.source}</p>
+                <strong>{item.title}</strong>
+              </div>
+              <span className={`dash-badge ${item.tone}`}>{item.service}</span>
+            </div>
+            <p>{item.summary}</p>
+            <div className="dash-alert-feed-meta">
+              <span>{item.status}</span>
+              <span>{item.time}</span>
+              <span>{item.meta}</span>
+            </div>
+          </article>
+        ))}
+      </div>
     </div>
   );
 }

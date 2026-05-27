@@ -2,8 +2,14 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, Clock, Info, MapPin, Send, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import { useRealtime } from '../context/RealtimeContext';
 import { getAllProvinces, getMunicipalities } from '../data/locationData';
-import { addStructuredReport } from '../utils/featureStore';
+import {
+  addOutageTrackerReport,
+  addStructuredReport,
+  getOutageTrackerReports,
+  OUTAGE_TRACKER_UPDATED_EVENT,
+} from '../utils/featureStore';
 import './ReportOutage.css';
 
 const STATUS_STYLES = {
@@ -16,6 +22,7 @@ const STATUS_STYLES = {
 
 export default function ReportOutage() {
   const navigate = useNavigate();
+  const { clientId, connectionStatus, publishOutageReport } = useRealtime();
   const provinces = getAllProvinces();
 
   const [availableMunis, setAvailableMunis] = useState([]);
@@ -28,25 +35,8 @@ export default function ReportOutage() {
   const [street, setStreet] = useState('');
   const [description, setDescription] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const [reports, setReports] = useState([
-    {
-      id: 'HA-90231-TX',
-      title: 'Transformer Fault',
-      location: 'Soweto East, Vilakazi Street',
-      status: 'Dispatching',
-      communityTag: '24 OTHERS REPORTED',
-      timeInfo: 'Estimated Fix: 4 Hours',
-    },
-    {
-      id: 'HA-88122-BK',
-      title: 'Grid Overload',
-      location: 'Sandton Central',
-      status: 'Awaiting Crew',
-      communityTag: 'HIGH COMMUNITY IMPACT',
-      timeInfo: 'Logged: 12 mins ago',
-    },
-  ]);
+  const [submitStatus, setSubmitStatus] = useState('');
+  const [reports, setReports] = useState(getOutageTrackerReports);
 
   useEffect(() => {
     if (!province) {
@@ -65,16 +55,22 @@ export default function ReportOutage() {
     return () => clearTimeout(timer);
   }, [province]);
 
+  useEffect(() => {
+    const syncReports = () => setReports(getOutageTrackerReports());
+    window.addEventListener(OUTAGE_TRACKER_UPDATED_EVENT, syncReports);
+    return () => window.removeEventListener(OUTAGE_TRACKER_UPDATED_EVENT, syncReports);
+  }, []);
+
   const handleSubmit = (event) => {
     event.preventDefault();
     setIsSubmitting(true);
+    setSubmitStatus('');
 
     setTimeout(() => {
       const now = new Date();
       const newId = `HA-${Math.floor(Math.random() * 90000) + 10000}-WO`;
       const reportArea = [area, municipality || province].filter(Boolean).join(', ');
-
-      addStructuredReport({
+      const communityReport = {
         id: `cr-${Date.now()}`,
         area: reportArea || area,
         waterStatus: utilityType === 'Water' || utilityType === 'Both' ? 'Off' : 'On',
@@ -84,19 +80,32 @@ export default function ReportOutage() {
         createdAt: now.toLocaleString(),
         createdAtIso: now.toISOString(),
         source: 'outage-report',
+        submittedByClientId: clientId,
+      };
+      const trackerReport = {
+        id: newId,
+        title: `${utilityType} Outage - ${area}`,
+        location: `${area}${street ? `, ${street}` : ''}`,
+        status: 'Municipality Alerted',
+        communityTag: 'JUST REPORTED',
+        timeInfo: 'Logged: just now',
+        lastUpdatedIso: now.toISOString(),
+        submittedByClientId: clientId,
+      };
+
+      addStructuredReport(communityReport);
+      addOutageTrackerReport(trackerReport);
+      const sentLive = publishOutageReport({
+        communityReport,
+        trackerReport,
       });
 
-      setReports((previous) => [
-        {
-          id: newId,
-          title: `${utilityType} Outage - ${area}`,
-          location: `${area}${street ? `, ${street}` : ''}`,
-          status: 'Municipality Alerted',
-          communityTag: 'JUST REPORTED',
-          timeInfo: 'Logged: just now',
-        },
-        ...previous,
-      ]);
+      setReports(getOutageTrackerReports());
+      setSubmitStatus(
+        sentLive
+          ? 'Outage submitted and synced to connected HydroAlert clients.'
+          : 'Outage submitted locally. Start the WebSocket server to broadcast updates live.',
+      );
 
       setProvince('');
       setMunicipality('');
@@ -122,6 +131,12 @@ export default function ReportOutage() {
 
         <h1 className="ro-title">Outage Reporting Center</h1>
         <p className="ro-subtitle">Submit precise data so municipal teams can dispatch and restore faster.</p>
+        <div className={`ro-live-status ro-live-status--${connectionStatus}`}>
+          <span className="ro-live-dot" aria-hidden="true" />
+          {connectionStatus === 'connected'
+            ? 'WebSocket live sync connected'
+            : 'WebSocket offline - reports still save locally'}
+        </div>
 
         <form onSubmit={handleSubmit} className="ro-form">
           <div className="ro-row">
@@ -221,6 +236,7 @@ export default function ReportOutage() {
             {isSubmitting ? 'SENDING ALERT...' : 'SUBMIT REPORT'}
             {!isSubmitting && <Send size={18} />}
           </button>
+          {submitStatus ? <p className="ro-submit-status">{submitStatus}</p> : null}
         </form>
 
         <div className="ro-info-card">

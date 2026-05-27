@@ -37,14 +37,14 @@ const STATIC_ROUTES = {
   '/community-reports': CommunityReports,
 };
 
-function resolvePage(pathname) {
-  const staticMatch = STATIC_ROUTES[pathname];
-  if (staticMatch) {
-    return staticMatch;
+function renderPage(pathname, key) {
+  const StaticPage = STATIC_ROUTES[pathname];
+  if (StaticPage) {
+    return <StaticPage key={key} />;
   }
 
   if (matchPath('/menu-table/:topic', pathname)) {
-    return MenuTable;
+    return <MenuTable key={key} />;
   }
 
   return null;
@@ -52,13 +52,14 @@ function resolvePage(pathname) {
 
 function App() {
   const location = useLocation();
-  const Page = resolvePage(location.pathname);
+  const pageKey = `${location.pathname}${location.search}${location.hash}`;
+  const page = renderPage(location.pathname, pageKey);
 
-  if (!Page) {
+  if (!page) {
     return <Navigate to="/" replace />;
   }
 
-  return <Page key={`${location.pathname}${location.search}${location.hash}`} />;
+  return page;
 }
 
 export default App;

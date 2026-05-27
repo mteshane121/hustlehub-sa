@@ -7,35 +7,88 @@ import {
   setStoredPrimaryAddress,
 } from '../../utils/userContext';
 import {
+  createResolvedLocation,
   formatLooseLocationLabel,
   forwardLookup,
   reverseLookup,
 } from './utils';
+
+const SELECTED_LOCATION_STORAGE_KEY = 'hydro_selected_location_map_v1';
+const LAST_KNOWN_LOCATION_STORAGE_KEY = 'hydro_last_known_location_map_v1';
+
+function readStoredLocation(key, fallbackLabel = '') {
+  const fallbackLocation = createResolvedLocation(fallbackLabel);
+  const storedValue = localStorage.getItem(key);
+
+  if (!storedValue) {
+    return fallbackLocation.label ? fallbackLocation : null;
+  }
+
+  try {
+    const parsed = JSON.parse(storedValue);
+    const normalizedLocation = createResolvedLocation(
+      parsed?.label || fallbackLabel,
+      parsed?.latitude,
+      parsed?.longitude,
+    );
+
+    return normalizedLocation.label ? normalizedLocation : fallbackLocation.label ? fallbackLocation : null;
+  } catch {
+    return fallbackLocation.label ? fallbackLocation : null;
+  }
+}
+
+function writeStoredLocation(key, location) {
+  const normalizedLocation = createResolvedLocation(
+    location?.label,
+    location?.latitude,
+    location?.longitude,
+  );
+
+  if (!normalizedLocation.label) {
+    localStorage.removeItem(key);
+    return;
+  }
+
+  localStorage.setItem(key, JSON.stringify(normalizedLocation));
+}
 
 export function useDashboardLocationState() {
   const storedPrimaryAddress = getStoredPrimaryAddress();
   const storedDistrict = getStoredDistrict();
   const storedLastKnownLocation = localStorage.getItem('hydro_last_known_location') || '';
   const storedSelectedArea = localStorage.getItem('hydro_selected_area') || '';
+  const fallbackLocationLabel =
+    storedSelectedArea || storedLastKnownLocation || storedPrimaryAddress || storedDistrict || 'Pretoria Central, Gauteng';
 
   const [gpsLoading, setGpsLoading] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [searchError, setSearchError] = useState('');
   const [searchHint, setSearchHint] = useState('');
-  const [currentArea, setCurrentArea] = useState(storedLastKnownLocation);
-  const [selectedArea, setSelectedArea] = useState(storedSelectedArea);
+  const [currentLocation, setCurrentLocation] = useState(() =>
+    readStoredLocation(LAST_KNOWN_LOCATION_STORAGE_KEY, storedLastKnownLocation),
+  );
+  const [selectedLocation, setSelectedLocation] = useState(() =>
+    readStoredLocation(SELECTED_LOCATION_STORAGE_KEY, storedSelectedArea),
+  );
   const [searchQuery, setSearchQuery] = useState(
-    storedSelectedArea || storedLastKnownLocation || storedPrimaryAddress || storedDistrict || '',
+    storedSelectedArea || storedLastKnownLocation || storedPrimaryAddress || storedDistrict || fallbackLocationLabel,
   );
   const [searchOpen, setSearchOpen] = useState(false);
   const [showLocationModal, setShowLocationModal] = useState(false);
   const [_reportRefreshKey, setReportRefreshKey] = useState(0);
 
-  const activeArea =
-    selectedArea || currentArea || storedPrimaryAddress || storedDistrict || 'Pretoria Central, Gauteng';
+  const activeLocation =
+    selectedLocation?.label
+      ? selectedLocation
+      : currentLocation?.label
+        ? currentLocation
+        : createResolvedLocation(fallbackLocationLabel);
+  const activeArea = activeLocation.label || 'Pretoria Central, Gauteng';
+  const currentArea = currentLocation?.label || '';
+  const selectedArea = selectedLocation?.label || '';
   const profile = getLocationProfile(activeArea);
-  const userLocationProfile = getLocationProfile(currentArea || activeArea);
   const suggestions = useMemo(
     () =>
       getDefaultLocationSuggestions().filter((entry) => {
@@ -45,22 +98,30 @@ export function useDashboardLocationState() {
     [searchQuery],
   );
 
-  const applyResolvedLocation = useCallback((locationLabel, source) => {
-    if (!locationLabel) return;
+  const applyResolvedLocation = useCallback((location, source) => {
+    const normalizedLocation = createResolvedLocation(
+      typeof location === 'string' ? location : location?.label,
+      typeof location === 'string' ? null : location?.latitude,
+      typeof location === 'string' ? null : location?.longitude,
+    );
 
-    setSelectedArea(locationLabel);
-    setSearchQuery(locationLabel);
+    if (!normalizedLocation.label) return;
+
+    setSelectedLocation(normalizedLocation);
+    setSearchQuery(normalizedLocation.label);
     setSearchOpen(false);
     setSearchError('');
-    localStorage.setItem('hydro_selected_area', locationLabel);
+    localStorage.setItem('hydro_selected_area', normalizedLocation.label);
+    writeStoredLocation(SELECTED_LOCATION_STORAGE_KEY, normalizedLocation);
 
     if (source === 'gps') {
-      setCurrentArea(locationLabel);
-      localStorage.setItem('hydro_last_known_location', locationLabel);
+      setCurrentLocation(normalizedLocation);
+      localStorage.setItem('hydro_last_known_location', normalizedLocation.label);
+      writeStoredLocation(LAST_KNOWN_LOCATION_STORAGE_KEY, normalizedLocation);
     }
 
     if (!getStoredPrimaryAddress()) {
-      setStoredPrimaryAddress(locationLabel);
+      setStoredPrimaryAddress(normalizedLocation.label);
     }
   }, []);
 
@@ -76,12 +137,20 @@ export function useDashboardLocationState() {
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         try {
-          const exactAddress = await reverseLookup(coords.latitude, coords.longitude);
-          const fallback = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
-          applyResolvedLocation(exactAddress || fallback, 'gps');
+          const exactLocation = await reverseLookup(coords.latitude, coords.longitude);
+          const fallbackLocation = createResolvedLocation(
+            `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+            coords.latitude,
+            coords.longitude,
+          );
+          applyResolvedLocation(exactLocation?.label ? exactLocation : fallbackLocation, 'gps');
         } catch {
-          const fallback = `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`;
-          applyResolvedLocation(fallback, 'gps');
+          const fallbackLocation = createResolvedLocation(
+            `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+            coords.latitude,
+            coords.longitude,
+          );
+          applyResolvedLocation(fallbackLocation, 'gps');
         } finally {
           setGpsLoading(false);
         }
@@ -101,10 +170,10 @@ export function useDashboardLocationState() {
   useEffect(() => {
     if (!localStorage.getItem('location_prompted')) {
       setShowLocationModal(true);
-    } else if (!currentArea) {
+    } else if (!currentLocation?.label) {
       detectLocation(true);
     }
-  }, [currentArea, detectLocation]);
+  }, [currentLocation?.label, detectLocation]);
 
   useEffect(() => {
     const handleCommunityReportsUpdated = () => {
@@ -133,17 +202,18 @@ export function useDashboardLocationState() {
     try {
       const resolved = await forwardLookup(normalized);
 
-      if (!resolved) {
-        const fallbackLabel = formatLooseLocationLabel(normalized);
-        applyResolvedLocation(fallbackLabel, 'search');
-        setSearchHint(`Showing dashboard results for ${fallbackLabel}.`);
+      if (!resolved?.label) {
+        const fallbackLocation = createResolvedLocation(formatLooseLocationLabel(normalized));
+        applyResolvedLocation(fallbackLocation, 'search');
+        setSearchHint(`Map centered on ${fallbackLocation.label}.`);
       } else {
         applyResolvedLocation(resolved, 'search');
+        setSearchHint(`Map centered on ${resolved.label}.`);
       }
     } catch {
-      const fallbackLabel = formatLooseLocationLabel(normalized);
-      applyResolvedLocation(fallbackLabel, 'search');
-      setSearchHint(`Live lookup is unavailable right now. Showing results for ${fallbackLabel}.`);
+      const fallbackLocation = createResolvedLocation(formatLooseLocationLabel(normalized));
+      applyResolvedLocation(fallbackLocation, 'search');
+      setSearchHint(`Live lookup is unavailable right now. Showing results for ${fallbackLocation.label}.`);
     } finally {
       setSearchLoading(false);
     }
@@ -167,6 +237,20 @@ export function useDashboardLocationState() {
     handleSearchLocation(value);
   }, [handleSearchLocation]);
 
+  const setSelectedArea = useCallback((value) => {
+    const normalizedLocation = createResolvedLocation(value);
+
+    setSelectedLocation(normalizedLocation);
+
+    if (normalizedLocation.label) {
+      localStorage.setItem('hydro_selected_area', normalizedLocation.label);
+      writeStoredLocation(SELECTED_LOCATION_STORAGE_KEY, normalizedLocation);
+    } else {
+      localStorage.removeItem('hydro_selected_area');
+      localStorage.removeItem(SELECTED_LOCATION_STORAGE_KEY);
+    }
+  }, []);
+
   const allowLocationPrompt = useCallback(() => {
     localStorage.setItem('location_prompted', 'true');
     setShowLocationModal(false);
@@ -180,6 +264,7 @@ export function useDashboardLocationState() {
 
   return {
     activeArea,
+    activeLocation,
     currentArea,
     detectLocation,
     dismissLocationPrompt,
@@ -198,7 +283,6 @@ export function useDashboardLocationState() {
     setSearchQuery,
     setSelectedArea,
     showLocationModal,
-    userLocationProfile,
     profile,
     suggestions,
     allowLocationPrompt,

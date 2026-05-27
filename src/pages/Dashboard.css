@@ -618,7 +618,7 @@
 }
 
 .dash-map-card,
-.dash-chart-card,
+.dash-alert-feed-card,
 .dash-affected-card {
   background: rgba(10,18,32,.92);
   border: 1px solid rgba(255,255,255,.07);
@@ -631,7 +631,8 @@
 
 .dash-map-header,
 .dash-affected-head,
-.dash-chart-head {
+.dash-chart-head,
+.dash-alert-feed-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -750,6 +751,10 @@
   backdrop-filter: blur(10px);
 }
 
+.dash-map-open-link {
+  text-decoration: none;
+}
+
 .dash-map-control-btn.is-text {
   min-width: auto;
   padding: 0 .8rem;
@@ -761,6 +766,73 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
+}
+
+.dash-map-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.dash-map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  gap: .45rem;
+  text-align: center;
+  padding: 1.25rem;
+  color: #d8faff;
+  background:
+    radial-gradient(circle at top, rgba(38,226,235,.18), transparent 40%),
+    linear-gradient(180deg, rgba(6,14,22,.94), rgba(6,14,22,.82));
+}
+
+.dash-map-empty p {
+  margin: 0;
+  max-width: 18rem;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.dash-map-center-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.dash-map-center-pin {
+  width: 24px;
+  height: 24px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: #0f7ad8;
+  border: 2px solid #fff;
+  box-shadow: 0 12px 26px rgba(15,122,216,.34);
+  position: relative;
+}
+
+.dash-map-center-pin::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.dash-map-center-shadow {
+  width: 30px;
+  height: 8px;
+  margin-top: .28rem;
+  border-radius: 999px;
+  background: rgba(2, 8, 23, .24);
+  filter: blur(1px);
 }
 
 .dash-map-layer {
@@ -923,7 +995,7 @@
 }
 
 .dash-map-focus-badge,
-.dash-map-selection {
+.dash-map-location-card {
   position: absolute;
   left: .9rem;
   z-index: 4;
@@ -941,8 +1013,7 @@
   font-weight: 800;
 }
 
-.dash-map-selection {
-  right: .9rem;
+.dash-map-location-card {
   bottom: .9rem;
   padding: .75rem .85rem;
   display: grid;
@@ -950,22 +1021,22 @@
   max-width: min(18rem, calc(100% - 1.8rem));
 }
 
-.dash-map-selection strong {
+.dash-map-location-card strong {
   color: #fff;
   font-size: .88rem;
 }
 
-.dash-map-selection p,
-.dash-map-selection small {
+.dash-map-location-card p,
+.dash-map-location-card small {
   margin: 0;
 }
 
-.dash-map-selection p {
+.dash-map-location-card p {
   color: #cbd5e1;
   font-size: .76rem;
 }
 
-.dash-map-selection small {
+.dash-map-location-card small {
   color: #94a3b8;
   font-size: .66rem;
 }
@@ -978,8 +1049,68 @@
 }
 
 .dash-affected-card,
-.dash-chart-card {
+.dash-alert-feed-card {
   padding: 1rem 1.05rem;
+}
+
+.dash-alert-feed-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: .42rem .7rem;
+  background: rgba(38,226,235,.12);
+  color: #9dfaff;
+  font-size: .68rem;
+  font-weight: 800;
+}
+
+.dash-alert-feed-list {
+  display: grid;
+  gap: .7rem;
+}
+
+.dash-alert-feed-item {
+  border-radius: .9rem;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.03);
+  padding: .85rem .9rem;
+  display: grid;
+  gap: .45rem;
+}
+
+.dash-alert-feed-item-head,
+.dash-alert-feed-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+.dash-alert-feed-source {
+  margin: 0 0 .18rem;
+  font-size: .62rem;
+  font-weight: 800;
+  color: #26e2eb;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.dash-alert-feed-item strong {
+  color: #fff;
+  font-size: .9rem;
+}
+
+.dash-alert-feed-item p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.dash-alert-feed-meta span {
+  color: #94a3b8;
+  font-size: .68rem;
+  font-weight: 700;
 }
 
 .dash-affected-head {
@@ -1402,7 +1533,7 @@
     height: 260px;
   }
 
-  .dash-map-selection {
+  .dash-map-location-card {
     right: .75rem;
     left: .75rem;
     max-width: none;
@@ -1426,7 +1557,7 @@
 
 .dash-page-light .dash-health-card,
 .dash-page-light .dash-map-card,
-.dash-page-light .dash-chart-card,
+.dash-page-light .dash-alert-feed-card,
 .dash-page-light .dash-affected-card,
 .dash-page-light .dash-quick-link,
 .dash-page-light .dash-drawer-link,
@@ -1444,7 +1575,8 @@
 .dash-page-light .dash-drawer-title,
 .dash-page-light .dash-account-card strong,
 .dash-page-light .dash-account-panel strong,
-.dash-page-light .dash-map-selection strong {
+.dash-page-light .dash-alert-feed-item strong,
+.dash-page-light .dash-map-location-card strong {
   color: #0f172a;
 }
 
@@ -1456,7 +1588,8 @@
 .dash-page-light .dash-map-caption,
 .dash-page-light .dash-health-report-meta,
 .dash-page-light .dash-health-report-label,
-.dash-page-light .dash-map-selection small,
+.dash-page-light .dash-alert-feed-meta span,
+.dash-page-light .dash-map-location-card small,
 .dash-page-light .dash-affected-list small {
   color: #64748b;
 }
@@ -1479,6 +1612,7 @@
 .dash-page-light .dash-account-card p,
 .dash-page-light .dash-account-label,
 .dash-page-light .dash-chart-kicker,
+.dash-page-light .dash-alert-feed-source,
 .dash-page-light .dash-affected-head span {
   color: #0891b2;
 }
@@ -1487,7 +1621,8 @@
 .dash-page-light .dash-affected-list p,
 .dash-page-light .dash-health-report-status,
 .dash-page-light .dash-health-report-copy,
-.dash-page-light .dash-map-selection p,
+.dash-page-light .dash-alert-feed-item p,
+.dash-page-light .dash-map-location-card p,
 .dash-page-light .dash-account-field span {
   color: #0f172a;
 }
@@ -1516,7 +1651,7 @@
 
 .dash-page-light .dash-map-style-switch,
 .dash-page-light .dash-map-focus-badge,
-.dash-page-light .dash-map-selection,
+.dash-page-light .dash-map-location-card,
 .dash-page-light .dash-map-control-btn {
   background: rgba(255,255,255,.82);
   border-color: rgba(15,23,42,.1);
@@ -1550,7 +1685,8 @@
 }
 
 .dash-page-light .dash-detail-places article,
-.dash-page-light .dash-affected-list article {
+.dash-page-light .dash-affected-list article,
+.dash-page-light .dash-alert-feed-item {
   border-color: rgba(15,23,42,.12);
   background: rgba(248,250,252,.9);
 }

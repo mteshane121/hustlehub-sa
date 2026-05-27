@@ -15,6 +15,7 @@ import {
   Download,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import './Support.css';
 
 const provinces = [
   'Eastern Cape',
@@ -88,6 +89,11 @@ export default function Support() {
   const navigate = useNavigate();
   const location = useLocation();
   const [question, setQuestion] = useState('');
+  const [lookupForm, setLookupForm] = useState({
+    area: '',
+    reportType: 'Total Outage',
+    duration: '1-24 Hours',
+  });
   const [requestForm, setRequestForm] = useState({
     fullName: '',
     email: '',
@@ -160,65 +166,72 @@ export default function Support() {
   };
 
   return (
-    <div
-      className="min-h-screen text-white font-sans relative flex flex-col overflow-hidden"
-      style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)' }}
-    >
+    <div className="support-page">
       <button type="button" className="page-back-btn" onClick={() => navigate(-1)}>
         <ArrowLeft size={16} />
         Back
       </button>
 
-      {/* Background Decor */}
-      <div className="absolute top-[30%] left-[5%] w-[400px] h-[400px] bg-cyan-600/10 blur-[120px] rounded-full pointer-events-none" />
+      <div className="support-page-glow support-page-glow-left" aria-hidden="true" />
+      <div className="support-page-glow support-page-glow-right" aria-hidden="true" />
 
-      {/* Navigation */}
-      <nav className="w-full px-8 py-6 relative z-50">
-        <div className="max-w-7xl mx-auto flex justify-between items-center bg-black/40 backdrop-blur-xl border border-white/5 rounded-3xl px-8 py-4 shadow-2xl">
-          <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/dashboard')}>
-            <Droplets className="text-cyan-400" size={24} />
-            <span className="text-lg font-black tracking-tighter">HYDROALERT</span>
-          </div>
+      <nav className="support-topbar">
+        <div className="support-topbar-inner">
+          <button type="button" className="support-brand" onClick={() => navigate('/dashboard')}>
+            <Droplets size={22} />
+            <span>HydroAlert</span>
+          </button>
 
-          <button 
-            onClick={() => navigate('/login')}
-            className="bg-white/5 text-white px-8 py-2.5 rounded-full text-xs font-bold hover:bg-white/10 transition-all border border-white/10"
-          >
+          <button type="button" onClick={() => navigate('/login')} className="support-signin-btn">
             Sign In
           </button>
         </div>
       </nav>
 
-      <main className="flex-1 flex flex-col relative z-10 w-full max-w-7xl mx-auto px-8 pt-16 pb-24">
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-20">
+      <main className="support-shell">
+        <div className="support-hero-grid">
           <Motion.div
             initial={{ opacity: 0, x: -30 }}
             animate={{ opacity: 1, x: 0 }}
-            className="max-w-xl"
+            className="support-hero"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/20 mb-6">
-              <HelpCircle className="text-cyan-400" size={16} />
-              <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">Help Center</span>
+            <div className="support-kicker">
+              <HelpCircle size={16} />
+              <span>Help Center</span>
             </div>
-            <h1 className="text-5xl font-black mb-6">How can we help you today?</h1>
-            <p className="text-lg text-slate-400">Our support team is available 24/7 to assist with critical water outage reports and account issues.</p>
+            <h1>How can we help you today?</h1>
+            <p className="support-hero-copy">
+              Reach HydroAlert support for urgent outage issues, account help, and platform guidance without the clutter or overlap.
+            </p>
 
-            <div className="mt-10 flex gap-6">
-              <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
-                <PhoneCall className="text-cyan-400" size={24} />
-                <div>
-                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Emergency Hotline</p>
-                  <p className="font-mono text-lg text-white">0800 123 456</p>
+            <div className="support-channel-grid">
+              <article className="support-channel-card">
+                <div className="support-channel-icon emergency">
+                  <PhoneCall size={20} />
                 </div>
-              </div>
-              <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
-                <HeadphonesIcon className="text-blue-400" size={24} />
                 <div>
-                  <p className="text-xs text-slate-400 font-bold uppercase tracking-wider">Technical Support</p>
-                  <p className="font-mono text-lg text-white">Live Chat</p>
+                  <p className="support-channel-label">Emergency Hotline</p>
+                  <p className="support-channel-value">0800 123 456</p>
                 </div>
-              </div>
+              </article>
+              <article className="support-channel-card">
+                <div className="support-channel-icon technical">
+                  <HeadphonesIcon size={20} />
+                </div>
+                <div>
+                  <p className="support-channel-label">Technical Support</p>
+                  <p className="support-channel-value">Live Chat</p>
+                </div>
+              </article>
+              <article className="support-channel-card">
+                <div className="support-channel-icon assistant">
+                  <Bot size={20} />
+                </div>
+                <div>
+                  <p className="support-channel-label">AI Assistant</p>
+                  <p className="support-channel-value">Instant guidance</p>
+                </div>
+              </article>
             </div>
           </Motion.div>
 
@@ -226,38 +239,41 @@ export default function Support() {
             id="contact"
             initial={{ opacity: 0, x: 30 }}
             animate={{ opacity: 1, x: 0 }}
-            className="w-full"
+            className="support-card support-card-strong"
           >
             <form
-              className="glass-card p-8 flex flex-col gap-4 bg-white/5 border border-white/10"
+              className="support-form"
               onSubmit={handleSupportSubmit}
             >
-              <h3 className="text-xl font-bold mb-4">Contact support</h3>
+              <div className="support-card-head">
+                <h2>Contact support</h2>
+                <p>Send your issue and our team will follow up using your contact details.</p>
+              </div>
               <input
                 type="text"
                 value={requestForm.fullName}
                 onChange={(event) => updateRequestField('fullName', event.target.value)}
                 placeholder="Full Name"
-                className="bg-black/50 border border-white/10 rounded-xl p-4 text-sm w-full focus:outline-none focus:border-cyan-500"
+                className="support-input"
               />
               <input
                 type="email"
                 value={requestForm.email}
                 onChange={(event) => updateRequestField('email', event.target.value)}
                 placeholder="Email Address"
-                className="bg-black/50 border border-white/10 rounded-xl p-4 text-sm w-full focus:outline-none focus:border-cyan-500"
+                className="support-input"
               />
               <textarea
                 value={requestForm.issue}
                 onChange={(event) => updateRequestField('issue', event.target.value)}
                 placeholder="Describe your issue..."
-                className="bg-black/50 border border-white/10 rounded-xl p-4 text-sm w-full h-32 resize-none focus:outline-none focus:border-cyan-500"
+                className="support-input support-textarea"
               />
-              <button type="submit" className="bg-cyan-500 text-black font-bold py-4 rounded-xl mt-2 hover:bg-cyan-400 transition-colors">
+              <button type="submit" className="support-primary-btn">
                 Submit Request
               </button>
               {requestStatus ? (
-                <p className="text-sm font-semibold text-cyan-200">{requestStatus}</p>
+                <p className="support-form-status">{requestStatus}</p>
               ) : null}
             </form>
           </Motion.div>
@@ -267,38 +283,37 @@ export default function Support() {
           id="ai-agent"
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-5xl mx-auto mb-14 rounded-3xl border border-white/10 bg-black/40 p-6"
+          className="support-card support-ai-card"
         >
-          <div className="flex items-center justify-between gap-4 mb-4">
-            <h2 className="text-xl font-black inline-flex items-center gap-2">
-              <Bot size={20} className="text-cyan-400" />
+          <div className="support-section-head">
+            <h2 className="support-section-title">
+              <Bot size={20} />
               AI Agent Assistant
             </h2>
-            <span className="text-[11px] uppercase tracking-widest text-emerald-300 font-bold">Online</span>
+            <span className="support-online-badge">Online</span>
           </div>
+          <p className="support-section-copy">
+            Ask about outage reporting, location coverage, support channels, or how to use the platform.
+          </p>
 
-          <div className="space-y-3 max-h-64 overflow-y-auto pr-1 mb-4">
+          <div className="support-chat-history">
             {chatHistory.map((entry, index) => (
               <div
                 key={`${entry.role}-${index}`}
-                className={`rounded-xl p-3 text-sm border ${
-                  entry.role === 'agent'
-                    ? 'bg-cyan-500/10 border-cyan-400/20 text-cyan-50'
-                    : 'bg-white/10 border-white/20 text-white'
-                }`}
+                className={`support-chat-bubble ${entry.role === 'agent' ? 'is-agent' : 'is-user'}`}
               >
                 {entry.text}
               </div>
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="support-prompt-row">
             {aiQuickPrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"
                 onClick={() => submitQuestion(prompt)}
-                className="text-xs border border-white/20 rounded-full px-3 py-1.5 bg-white/5 hover:bg-white/10"
+                className="support-prompt-btn"
               >
                 {prompt}
               </button>
@@ -306,7 +321,7 @@ export default function Support() {
           </div>
 
           <form
-            className="flex gap-2"
+            className="support-chat-form"
             onSubmit={(event) => {
               event.preventDefault();
               submitQuestion(question);
@@ -317,11 +332,11 @@ export default function Support() {
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               placeholder="Ask how to navigate the site or report water outages..."
-              className="flex-1 bg-black/50 border border-white/10 rounded-xl p-3 text-sm w-full focus:outline-none focus:border-cyan-500"
+              className="support-input"
             />
             <button
               type="submit"
-              className="bg-cyan-500 text-black font-bold px-4 rounded-xl hover:bg-cyan-400 transition-colors inline-flex items-center justify-center"
+              className="support-icon-btn"
               aria-label="Send question"
             >
               <Send size={16} />
@@ -329,32 +344,32 @@ export default function Support() {
           </form>
         </Motion.section>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full max-w-5xl mx-auto mb-16">
+        <div className="support-resource-grid">
           <Motion.section
             id="download"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border border-white/10 bg-black/40 p-6"
+            className="support-card"
           >
-            <h2 className="text-xl font-black inline-flex items-center gap-2 mb-3">
-              <Download size={20} className="text-cyan-400" />
+            <h2 className="support-section-title">
+              <Download size={20} />
               Download the app
             </h2>
-            <p className="text-slate-300 text-sm mb-4">
+            <p className="support-section-copy">
               HydroAlert mobile app is available for Android and iOS. Download options can be linked below.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="support-action-row">
               <button
                 type="button"
                 onClick={() => focusContactSection('Please send me the Android app download link.')}
-                className="bg-cyan-500 text-black font-bold px-4 py-2 rounded-xl hover:bg-cyan-400 transition-colors"
+                className="support-primary-btn"
               >
                 Android
               </button>
               <button
                 type="button"
                 onClick={() => focusContactSection('Please send me the iOS app download link.')}
-                className="bg-white/10 text-white font-bold px-4 py-2 rounded-xl border border-white/15 hover:bg-white/20 transition-colors"
+                className="support-secondary-btn"
               >
                 iOS
               </button>
@@ -365,14 +380,14 @@ export default function Support() {
             id="faq"
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            className="rounded-3xl border border-white/10 bg-black/40 p-6"
+            className="support-card"
           >
-            <h2 className="text-xl font-black mb-3">FAQ</h2>
-            <div className="space-y-3">
+            <h2 className="support-section-title">FAQ</h2>
+            <div className="support-faq-list">
               {faqItems.map((item) => (
-                <article key={item.question} className="rounded-xl border border-white/10 bg-white/5 p-3">
-                  <h3 className="font-bold text-sm mb-1">{item.question}</h3>
-                  <p className="text-slate-300 text-sm">{item.answer}</p>
+                <article key={item.question} className="support-faq-item">
+                  <h3>{item.question}</h3>
+                  <p>{item.answer}</p>
                 </article>
               ))}
             </div>
@@ -383,59 +398,74 @@ export default function Support() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="w-full text-center mb-6"
+          className="support-lookup-header"
         >
-          <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Quick Status Lookup</span>
+          <span>Quick Status Lookup</span>
         </Motion.div>
 
         <Motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-col md:flex-row items-stretch md:items-center bg-white rounded-[2.5rem] p-2 pr-2 shadow-[0_0_50px_rgba(34,211,238,0.1)] w-full max-w-5xl mx-auto"
+          className="support-lookup-card"
         >
-          <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b md:border-b-0 md:border-r border-slate-200">
-            <MapPin className="text-slate-400 shrink-0" size={20} />
-            <div className="flex flex-col w-full">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Select Area</span>
+          <div className="support-lookup-grid">
+            <label className="support-lookup-field">
+              <span className="support-lookup-label">
+                <MapPin size={18} />
+                Select Area
+              </span>
               <input
                 type="text"
+                value={lookupForm.area}
+                onChange={(event) =>
+                  setLookupForm((current) => ({ ...current, area: event.target.value }))
+                }
                 placeholder="e.g. Cape Town Metro"
-                className="bg-transparent text-slate-800 font-bold placeholder:text-slate-400 focus:outline-none w-full"
+                className="support-lookup-input"
               />
-            </div>
-          </div>
+            </label>
 
-          <div className="flex-1 flex items-center gap-4 px-6 py-4 border-b md:border-b-0 md:border-r border-slate-200">
-            <AlertTriangle className="text-slate-400 shrink-0" size={20} />
-            <div className="flex flex-col w-full">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Report Type</span>
-              <select className="bg-transparent text-slate-800 font-bold focus:outline-none appearance-none cursor-pointer w-full">
+            <label className="support-lookup-field">
+              <span className="support-lookup-label">
+                <AlertTriangle size={18} />
+                Report Type
+              </span>
+              <select
+                value={lookupForm.reportType}
+                onChange={(event) =>
+                  setLookupForm((current) => ({ ...current, reportType: event.target.value }))
+                }
+                className="support-lookup-input"
+              >
                 <option>Total Outage</option>
                 <option>Low Pressure</option>
                 <option>Leak</option>
               </select>
-            </div>
-          </div>
+            </label>
 
-          <div className="flex-1 flex items-center gap-4 px-6 py-4">
-            <Clock className="text-slate-400 shrink-0" size={20} />
-            <div className="flex flex-col w-full">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Duration</span>
-              <select className="bg-transparent text-slate-800 font-bold focus:outline-none appearance-none cursor-pointer w-full">
+            <label className="support-lookup-field">
+              <span className="support-lookup-label">
+                <Clock size={18} />
+                Duration
+              </span>
+              <select
+                value={lookupForm.duration}
+                onChange={(event) =>
+                  setLookupForm((current) => ({ ...current, duration: event.target.value }))
+                }
+                className="support-lookup-input"
+              >
                 <option>1-24 Hours</option>
                 <option>2+ Days</option>
                 <option>Scheduled</option>
               </select>
-            </div>
-          </div>
+            </label>
 
-          <button
-            onClick={() => navigate('/dashboard')}
-            className="bg-[#1a222f] text-white px-10 py-5 rounded-[2rem] font-bold flex items-center justify-center gap-3 hover:bg-cyan-600 transition-all active:scale-95 shrink-0"
-          >
-            Search <Search size={18} />
-          </button>
+            <button onClick={() => navigate('/dashboard')} className="support-search-btn">
+              Search <Search size={18} />
+            </button>
+          </div>
         </Motion.div>
       </main>
     </div>

@@ -1,6 +1,6 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
-import AppBottomNav from '../components/AppBottomNav';
+import { useReducer, useState } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import AIAssistantWidget from '../components/AIAssistantWidget';
 import {
   DashboardAccountDrawer,
   DashboardDetailModal,
@@ -9,22 +9,21 @@ import {
 } from './dashboard/DashboardOverlays';
 import {
   DashboardAffectedPlacesCard,
-  DashboardChartCard,
+  DashboardAlertsFeedCard,
   DashboardHealthCards,
   DashboardLocationPanel,
   DashboardMapCard,
-  DashboardQuickActions,
   DashboardTopNav,
 } from './dashboard/DashboardSections';
 import { DRAWER_ITEMS } from './dashboard/constants';
 import { initialDashboardUiState, dashboardUiReducer, mapZoomActions } from './dashboard/state';
 import { useDashboardLocationState } from './dashboard/useDashboardLocation';
 import {
-  buildChartInsight,
-  buildMapTransform,
+  buildMapEmbedUrl,
+  buildMapExternalUrl,
   buildUtilityReport,
   getEditableProfile,
-  getInitialChartPoint,
+  getMapEmbedZoom,
 } from './dashboard/utils';
 import { getStoredDistrict, getStoredProfile, setStoredProfileDetails } from '../utils/userContext';
 import { goTo } from '../utils/navigation';
@@ -32,10 +31,10 @@ import './Dashboard.css';
 
 export default function Dashboard() {
   const { isDark, toggleTheme } = useTheme();
-  const searchInputRef = useRef(null);
   const [uiState, dispatch] = useReducer(dashboardUiReducer, initialDashboardUiState);
   const {
     activeArea,
+    activeLocation,
     allowLocationPrompt,
     currentArea,
     detectLocation,
@@ -57,7 +56,6 @@ export default function Dashboard() {
     setSelectedArea,
     showLocationModal,
     suggestions,
-    userLocationProfile,
   } = useDashboardLocationState();
 
   const [profileDetails, setProfileDetails] = useState(() => getStoredProfile());
@@ -66,10 +64,6 @@ export default function Dashboard() {
   const [profileEditOpen, setProfileEditOpen] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [profileSaved, setProfileSaved] = useState('');
-
-  useEffect(() => {
-    dispatch({ type: 'syncProfile', value: getInitialChartPoint(profile) });
-  }, [profile]);
 
   const utilityDetails = uiState.detailType === 'water' ? profile.water : profile.electricity;
   const utilityAffectedPlaces = profile.affectedPlaces.filter((item) =>
@@ -86,13 +80,9 @@ export default function Dashboard() {
     electricityAffectedPlaces,
     activeArea,
   );
-  const selectedMapPin = profile.map.pins.find((pin) => pin.id === uiState.selectedMapPinId) || null;
-  const mapCenter = selectedMapPin
-    ? { x: selectedMapPin.x, y: selectedMapPin.y }
-    : profile.map.focus;
-  const mapTransform = buildMapTransform(mapCenter, uiState.mapZoom);
-  const userMapPoint = userLocationProfile.map.focus;
-  const chartInsight = buildChartInsight(profile, uiState.selectedChartPoint);
+  const mapEmbedUrl = buildMapEmbedUrl(activeLocation, uiState.mapStyle, uiState.mapZoom);
+  const mapExternalUrl = buildMapExternalUrl(activeLocation);
+  const mapZoomLevel = getMapEmbedZoom(uiState.mapZoom);
 
   function navigateTo(path) {
     goTo(path);
@@ -221,7 +211,6 @@ export default function Dashboard() {
 
       <DashboardTopNav
         onOpenMenu={() => dispatch({ type: 'setMenuDrawer', value: true })}
-        onFocusSearch={() => searchInputRef.current?.focus()}
         onOpenAccount={openAccountDrawer}
         onNavigateHome={() => goTo('/dashboard')}
       />
@@ -229,14 +218,11 @@ export default function Dashboard() {
       <div className="dash-body">
         {userName ? <p className="dash-greeting">Hey, {userName}</p> : null}
 
-        <DashboardQuickActions />
-
         <DashboardLocationPanel
           activeArea={activeArea}
           district={profileDetails.district}
           gpsError={gpsError}
           gpsLoading={gpsLoading}
-          inputRef={searchInputRef}
           searchError={searchError}
           searchHint={searchHint}
           searchLoading={searchLoading}
@@ -259,32 +245,32 @@ export default function Dashboard() {
         />
 
         <DashboardMapCard
-          activeArea={currentArea || activeArea}
+          activeArea={activeArea}
+          activeLocation={activeLocation}
+          mapEmbedUrl={mapEmbedUrl}
+          mapExternalUrl={mapExternalUrl}
           mapStyle={uiState.mapStyle}
-          mapTransform={mapTransform}
+          mapZoomLevel={mapZoomLevel}
           profile={profile}
-          selectedMapPin={selectedMapPin}
-          selectedMapPinId={uiState.selectedMapPinId}
-          userMapPoint={userMapPoint}
           onChangeMapStyle={(value) => dispatch({ type: 'setMapStyle', value })}
-          onFocusUserPin={() => dispatch({ type: 'focusUserPin', zoom: 1.8 })}
           onResetMap={() => dispatch({ type: 'resetMap' })}
-          onSelectMapPin={(pinId) => dispatch({ type: 'selectMapPin', pinId, zoom: 2.05 })}
           onZoomIn={() => dispatch(mapZoomActions.zoomIn)}
           onZoomOut={() => dispatch(mapZoomActions.zoomOut)}
         />
 
         <DashboardAffectedPlacesCard affectedPlaces={profile.affectedPlaces} />
 
-        <DashboardChartCard
-          chartInsight={chartInsight}
+        <DashboardAlertsFeedCard
+          activeArea={activeArea}
           profile={profile}
-          selectedChartPoint={uiState.selectedChartPoint}
-          onSelectChartPoint={(value) => dispatch({ type: 'setSelectedChartPoint', value })}
         />
       </div>
 
-      <AppBottomNav active="home" />
+      <AIAssistantWidget
+        activeArea={activeArea}
+        profile={profile}
+        userName={userName}
+      />
     </div>
   );
 }

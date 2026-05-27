@@ -408,6 +408,51 @@
   color: #94a3b8;
 }
 
+.feature-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.feature-live-status--connected {
+  color: #6ee7b7;
+  border-color: rgba(52, 211, 153, 0.25);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+.feature-live-status--offline,
+.feature-live-status--connecting,
+.feature-live-status--reconnecting,
+.feature-live-status--idle,
+.feature-live-status--unsupported {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.24);
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.feature-live-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 12px currentColor;
+}
+
+.feature-live-copy {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+
 .feature-widget-preview {
   padding: 1rem;
   border-radius: 1.1rem;
@@ -438,6 +483,17 @@ body.theme-light .feature-widget-preview {
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
 }
 
+body.theme-light .feature-hero h1,
+body.theme-light .feature-card h2,
+body.theme-light .feature-list-item h2,
+body.theme-light .feature-map-panel h2,
+body.theme-light .feature-stats-card h2,
+body.theme-light .feature-report-card h2,
+body.theme-light .feature-brand,
+body.theme-light .feature-topbar {
+  color: #0f172a;
+}
+
 body.theme-light .feature-hero p,
 body.theme-light .feature-card p,
 body.theme-light .feature-list-item p,
@@ -445,6 +501,7 @@ body.theme-light .feature-map-panel p,
 body.theme-light .feature-stats-card p,
 body.theme-light .feature-report-card p,
 body.theme-light .feature-help-text,
+body.theme-light .feature-live-copy,
 body.theme-light .feature-meta-text,
 body.theme-light .feature-bar-col span {
   color: #475569;
@@ -465,6 +522,12 @@ body.theme-light .feature-input {
   background: rgba(248, 250, 252, 0.95);
   border-color: rgba(15, 23, 42, 0.1);
   color: #0f172a;
+}
+
+body.theme-light .feature-tag-btn.is-active {
+  background: rgba(8, 145, 178, 0.12);
+  border-color: rgba(8, 145, 178, 0.24);
+  color: #0e7490;
 }
 
 @media (max-width: 860px) {
