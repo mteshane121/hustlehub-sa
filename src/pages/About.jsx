@@ -1,59 +1,81 @@
 import {
-  ArrowLeft,
   BellRing,
-  Droplets,
   MapPinned,
   ShieldCheck,
+  Zap,
   Waves,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import AppTopBar from '../components/AppTopBar';
 import './About.css';
 
 const platformHighlights = [
   {
     icon: MapPinned,
-    title: 'Track local outages',
+    title: 'Track local issues',
     description:
-      'Check water conditions by area so residents can quickly see where supply is stable, reduced, or interrupted.',
+      'See water and electricity problems by area so residents can quickly spot what is stable, reduced, or interrupted.',
   },
   {
     icon: BellRing,
     title: 'Report issues fast',
     description:
-      'Submit community reports for leaks, no water, or low pressure to help build a clearer picture of what is happening on the ground.',
+      'Submit community reports for leaks, no water, low pressure, power cuts, or flickers to build a clearer picture.',
   },
   {
     icon: ShieldCheck,
     title: 'Get practical support',
     description:
-      'Use support tools, quick lookup, and guided help so people know what to do next during water service problems.',
+      'Use simple guidance and updates so people know what to do next during service problems.',
   },
 ];
 
-const waterReasons = [
-  'Water interruptions affect homes, schools, clinics, and local businesses immediately.',
-  'Early reporting helps communities respond faster to leaks, outages, and low-pressure incidents.',
-  'Better visibility helps people plan around disruption and reduce waste during supply problems.',
+const movingWords = [
+  'water outages',
+  'electricity faults',
+  'leaks',
+  'power cuts',
+  'low pressure',
+  'community reports',
+];
+
+const serviceCards = [
+  {
+    icon: Waves,
+    title: 'Water service reports',
+    description:
+      'Share leaks, no water, and low-pressure issues quickly from the area where they happen.',
+    image: '/assets/pipes_flow.png',
+    points: ['Track outages by area', 'Spot leaks sooner', 'Help local response'],
+  },
+  {
+    icon: Zap,
+    title: 'Electricity service reports',
+    description:
+      'Log power cuts, flickers, and faulty lines in the same simple reporting flow.',
+    image: '/assets/power_lines.png',
+    points: ['Log power issues fast', 'Show repeated faults', 'Keep neighbors informed'],
+  },
 ];
 
 const workflowSteps = [
   {
     step: '1',
-    title: 'Residents report what they see',
+    title: 'Residents share what they see',
     description:
-      'People can share outages, low pressure, and visible leaks from their own area using the reporting tools on the site.',
+      'People report water and electricity issues from their own area using a short form.',
   },
   {
     step: '2',
-    title: 'HydroAlert organizes the signal',
+    title: 'HydroAlert groups the reports',
     description:
-      'The platform groups reports by area and type so the community gets a cleaner, easier-to-understand picture of service conditions.',
+      'The platform groups reports by area and issue type so the signal stays easy to read.',
   },
   {
     step: '3',
-    title: 'Communities act with better information',
+    title: 'Communities act with better info',
     description:
-      'Users can monitor status, follow updates, and use support resources to respond more confidently to water disruptions.',
+      'Users can follow updates, check status, and respond more confidently to disruptions.',
   },
 ];
 
@@ -62,36 +84,31 @@ export default function About() {
 
   return (
     <div className="about-page">
-      <header className="about-topbar">
-        <div className="about-topbar-inner">
-          <div className="about-topbar-left">
-            <button type="button" className="about-back-btn" onClick={() => navigate(-1)}>
-              <ArrowLeft size={18} />
-              Back
-            </button>
-            <button type="button" className="about-brand" onClick={() => navigate('/dashboard')}>
-              <Droplets size={20} />
-              <span>HydroAlert</span>
-            </button>
-          </div>
-
-          <button type="button" className="about-topbar-btn" onClick={() => navigate('/report')}>
-            Report Water Issue
-          </button>
-        </div>
-      </header>
+      <AppTopBar />
 
       <main className="about-shell">
         <section className="about-hero">
           <div className="about-hero-copy">
             <span className="about-eyebrow">About HydroAlert</span>
-            <h1>HydroAlert helps communities understand and respond to water service problems.</h1>
+            <h1>HydroAlert helps communities understand and respond to water and electricity service problems.</h1>
             <p>
-              HydroAlert is a community-focused platform for tracking water outages, reporting leaks,
+              HydroAlert is a community-focused platform for tracking outages, reporting faults,
               checking service conditions, and helping people make informed decisions during
-              disruption. The goal is simple: make water information easier to find, easier to
-              share, and easier to act on.
+              disruption. The goal is simple: make local service information easier to find, easier
+              to share, and easier to act on.
             </p>
+
+            <div className="about-floating-words" aria-label="Service topics">
+              {movingWords.map((word, index) => (
+                <span
+                  key={word}
+                  className="about-floating-word"
+                  style={{ '--delay': `${index * 0.25}s` }}
+                >
+                  {word}
+                </span>
+              ))}
+            </div>
 
             <div className="about-stat-row">
               <article className="about-stat-card">
@@ -99,8 +116,8 @@ export default function About() {
                 <span>support and reporting access</span>
               </article>
               <article className="about-stat-card">
-                <strong>Water-first</strong>
-                <span>designed around real outage needs</span>
+                <strong>Water + Power</strong>
+                <span>designed around service disruptions</span>
               </article>
               <article className="about-stat-card">
                 <strong>Community</strong>
@@ -121,10 +138,10 @@ export default function About() {
         <section className="about-section">
           <div className="about-section-head">
             <span className="about-eyebrow">What The Site Does</span>
-            <h2>One place for outage awareness, reporting, and support.</h2>
+            <h2>One place for water and electricity awareness, reporting, and support.</h2>
             <p>
-              The site is built to give residents a clearer picture of what is happening with water
-              supply in their area while also making it easier to submit reports and get help.
+              The site gives residents a clearer picture of what is happening in their area while
+              making it easier to submit reports and get help.
             </p>
           </div>
 
@@ -145,26 +162,37 @@ export default function About() {
           </div>
         </section>
 
-        <section className="about-water-section">
-          <div className="about-water-visual">
-            <img src="/assets/pipes_flow.png" alt="Water pipeline infrastructure" />
+        <section className="about-services-section">
+          <div className="about-section-head">
+            <span className="about-eyebrow">Service Focus</span>
+            <h2>We keep the reports simple, useful, and local.</h2>
+            <p>Water and electricity issues are shown in a way that is quick to scan and easy to share.</p>
           </div>
 
-          <div className="about-water-copy">
-            <span className="about-eyebrow">Why Water Matters</span>
-            <h2>The platform is centered on water because reliable water access is essential.</h2>
-            <p>
-              Water problems affect daily life immediately. A burst pipe, prolonged outage, or low
-              pressure issue can disrupt hygiene, cooking, schooling, healthcare, and small
-              businesses. HydroAlert is designed to make those issues visible sooner so people can
-              prepare, respond, and share what is happening locally.
-            </p>
+          <div className="about-service-grid">
+            {serviceCards.map((item) => {
+              const Icon = item.icon;
 
-            <ul className="about-water-list">
-              {waterReasons.map((reason) => (
-                <li key={reason}>{reason}</li>
-              ))}
-            </ul>
+              return (
+                <article key={item.title} className="about-service-card">
+                  <div className="about-service-media">
+                    <img src={item.image} alt={item.title} />
+                  </div>
+                  <div className="about-service-copy">
+                    <div className="about-feature-icon">
+                      <Icon size={20} />
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    <ul className="about-service-list">
+                      {item.points.map((point) => (
+                        <li key={point}>{point}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -188,9 +216,9 @@ export default function About() {
         <section className="about-cta">
           <div className="about-cta-card">
             <span className="about-eyebrow">Use The Platform</span>
-            <h2>Check local status, report water problems, and help your community stay informed.</h2>
+            <h2>Check local status, report water and power problems, and help your community stay informed.</h2>
             <p>
-              HydroAlert is here to make water-related information easier to access and easier to
+              HydroAlert is here to make local service information easier to access and easier to
               share when it matters most.
             </p>
             <div className="about-cta-actions">
