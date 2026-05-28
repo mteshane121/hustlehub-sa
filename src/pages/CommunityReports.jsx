@@ -1,9 +1,9 @@
-import { ArrowLeft, Camera, CheckCircle2, ThumbsUp } from 'lucide-react';
+import { Camera, CheckCircle2, Link2, MessageSquare, Reply, ThumbsUp } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import BannerAd from '../components/BannerAd';
-import HydroLogo from '../components/HydroLogo';
 import NativeAdCard from '../components/NativeAdCard';
 import { useRealtime } from '../context/RealtimeContext';
 import { getLocationDetails, getLocationLibrary } from '../data/utilityFeatures';
@@ -19,12 +19,33 @@ import './FeaturePages.css';
 const WATER_OPTIONS = ['On', 'Low pressure', 'Off'];
 const POWER_OPTIONS = ['On', 'Stage 2', 'Stage 3', 'Stage 4', 'Off'];
 
+function getReportComment(report) {
+  return (
+    report.comment ||
+    report.description ||
+    report.notes ||
+    `Water is ${String(report.waterStatus || 'unknown').toLowerCase()} and power is ${String(report.electricityStatus || 'unknown').toLowerCase()} in ${report.area}.`
+  );
+}
+
+function getReportResponse(report) {
+  if (report.waterStatus === 'Off' || report.electricityStatus === 'Off') {
+    return 'HydroAlert logged this as an active outage report. Customers nearby can follow the map, verify the report, or contact support for help.';
+  }
+
+  if (String(report.waterStatus || '').toLowerCase().includes('pressure') || String(report.electricityStatus || '').toLowerCase().includes('stage')) {
+    return 'HydroAlert marked this as a watch update. The community can keep confirming changes until the service is stable.';
+  }
+
+  return 'HydroAlert recorded this update as stable community feedback for the area.';
+}
+
 export default function CommunityReports() {
-  const navigate = useNavigate();
   const { clientId, connectionStatus, publishCommunityReport } = useRealtime();
   const [locationId, setLocationId] = useState('joburg_home');
   const [waterStatus, setWaterStatus] = useState('Off');
   const [electricityStatus, setElectricityStatus] = useState('Stage 4');
+  const [communityComment, setCommunityComment] = useState('');
   const [photoPreview, setPhotoPreview] = useState('');
   const [votes, setVotes] = useState(getReportVotes);
   const [reports, setReports] = useState(getStructuredReports);
@@ -52,6 +73,7 @@ export default function CommunityReports() {
       area: location.label,
       waterStatus,
       electricityStatus,
+      comment: communityComment.trim(),
       hasPhoto: Boolean(photoPreview),
       verifiedVotes: 1,
       createdAt: now.toLocaleString(),
@@ -68,30 +90,19 @@ export default function CommunityReports() {
         ? 'Report submitted and broadcast to connected HydroAlert clients.'
         : 'Report submitted locally. Live sync will resume when the WebSocket server is connected.',
     );
+    setCommunityComment('');
     setPhotoPreview('');
   };
 
   return (
     <div className="feature-page">
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <button type="button" className="feature-back" onClick={() => navigate('/maps')}>
-          Maps
-        </button>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
-          <span className="feature-kicker">Structured community verification</span>
-          <h1>Reports stay clean, structured, and easy to verify.</h1>
-          <p>
-            No open chat feed. Users submit only utility status, optional photo support, and the community verifies
-            reports with upvotes.
-          </p>
+          <span className="feature-kicker">Community reports</span>
+          <h1>Customer updates and responses.</h1>
+          <p>View local reports, customer comments, HydroAlert responses, and follow-up links.</p>
           <div className={`feature-live-status feature-live-status--${connectionStatus}`}>
             <span className="feature-live-dot" aria-hidden="true" />
             {connectionStatus === 'connected'
@@ -165,6 +176,16 @@ export default function CommunityReports() {
               </div>
             </div>
 
+            <label>
+              <span className="feature-help-text">Community comment</span>
+              <textarea
+                className="feature-input feature-textarea"
+                value={communityComment}
+                onChange={(event) => setCommunityComment(event.target.value)}
+                placeholder="Leave a short update for people nearby..."
+              />
+            </label>
+
             {photoPreview ? <img src={photoPreview} alt="Report preview" className="feature-photo-preview" /> : null}
 
             <button type="submit" className="feature-primary-btn">
@@ -193,6 +214,7 @@ export default function CommunityReports() {
                     </span>
                     <span className="feature-meta-text">{report.hasPhoto ? 'Photo attached' : 'No photo'}</span>
                   </div>
+                  <p className="feature-help-text">{getReportComment(report)}</p>
                   <button
                     type="button"
                     className="feature-secondary-btn"
@@ -206,6 +228,58 @@ export default function CommunityReports() {
               ))}
             </div>
           </section>
+        </section>
+
+        <section className="feature-card">
+          <div className="feature-card-head">
+            <div>
+              <span className="feature-kicker">Customer communications</span>
+              <h2>Messages, responses, and links</h2>
+            </div>
+            <MessageSquare size={18} color="#26e2eb" />
+          </div>
+
+          <div className="feature-communication-list">
+            {reports.map((report) => (
+              <article key={`communication-${report.id}`} className="feature-communication-card">
+                <div className="feature-report-head">
+                  <strong>{report.area}</strong>
+                  <span className="feature-meta-text">{report.createdAt}</span>
+                </div>
+
+                <div className="feature-communication-row">
+                  <MessageSquare size={16} />
+                  <div>
+                    <span>Customer message</span>
+                    <p>{getReportComment(report)}</p>
+                  </div>
+                </div>
+
+                <div className="feature-communication-row response">
+                  <Reply size={16} />
+                  <div>
+                    <span>Response</span>
+                    <p>{getReportResponse(report)}</p>
+                  </div>
+                </div>
+
+                <div className="feature-communication-links">
+                  <Link to="/maps" className="feature-communication-link">
+                    <Link2 size={14} />
+                    View map
+                  </Link>
+                  <Link to="/support" className="feature-communication-link">
+                    <Link2 size={14} />
+                    Support
+                  </Link>
+                  <Link to="/report" className="feature-communication-link">
+                    <Link2 size={14} />
+                    Follow up
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
         </section>
       </main>
 

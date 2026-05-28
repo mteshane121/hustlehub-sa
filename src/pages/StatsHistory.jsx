@@ -1,8 +1,8 @@
-import { ArrowLeft, BarChart3, TrendingUp } from 'lucide-react';
+import { BarChart3, TrendingUp } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import BannerAd from '../components/BannerAd';
-import HydroLogo from '../components/HydroLogo';
 import InterstitialAdModal from '../components/InterstitialAdModal';
 import NativeAdCard from '../components/NativeAdCard';
 import ShareStatusButton from '../components/ShareStatusButton';
@@ -23,23 +23,7 @@ export default function StatsHistory() {
     <div className="feature-page">
       {routeLocation.state?.showInterstitial ? <InterstitialAdModal kind="analytics" /> : null}
 
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <select className="feature-select" value={activeId} onChange={(event) => setSearchParams({ location: event.target.value })}>
-          {savedLocations.map((item) => {
-            const option = getLocationDetails(item.id);
-            return (
-              <option key={item.id} value={item.id}>
-                {option.nickname}: {option.label}
-              </option>
-            );
-          })}
-        </select>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
@@ -49,6 +33,19 @@ export default function StatsHistory() {
             Compare suburb performance with the metro average, review total hours lost, and surface trends that explain
             where the worst months are hitting.
           </p>
+          <label>
+            <span className="feature-kicker" style={{ display: 'block', marginBottom: '.45rem' }}>Tracked location</span>
+            <select className="feature-select" value={activeId} onChange={(event) => setSearchParams({ location: event.target.value })}>
+              {savedLocations.map((item) => {
+                const option = getLocationDetails(item.id);
+                return (
+                  <option key={item.id} value={item.id}>
+                    {option.nickname}: {option.label}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
           <div className="feature-actions">
             <button type="button" className="feature-primary-btn" onClick={() => navigate('/insights')}>
               Open correlation insights

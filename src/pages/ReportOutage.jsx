@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, Clock, Info, MapPin, Send, Users } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Clock, Info, MapPin, Send, Users } from 'lucide-react';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import { useRealtime } from '../context/RealtimeContext';
 import { getAllProvinces, getMunicipalities } from '../data/locationData';
 import {
@@ -21,7 +21,6 @@ const STATUS_STYLES = {
 };
 
 export default function ReportOutage() {
-  const navigate = useNavigate();
   const { clientId, connectionStatus, publishOutageReport } = useRealtime();
   const provinces = getAllProvinces();
 
@@ -75,6 +74,7 @@ export default function ReportOutage() {
         area: reportArea || area,
         waterStatus: utilityType === 'Water' || utilityType === 'Both' ? 'Off' : 'On',
         electricityStatus: utilityType === 'Electricity' || utilityType === 'Both' ? 'Off' : 'On',
+        comment: description.trim(),
         hasPhoto: false,
         verifiedVotes: 1,
         createdAt: now.toLocaleString(),
@@ -118,18 +118,16 @@ export default function ReportOutage() {
   };
 
   return (
-    <div className="ro-page">
-      <div className="ro-bg" aria-hidden="true">
-        <img src="/assets/faucet_hero.png" alt="" />
-      </div>
-      <div className="ro-bg-overlay" aria-hidden="true" />
+    <>
+      <AppTopBar />
+      <div className="ro-page">
+        <div className="ro-bg" aria-hidden="true">
+          <img src="/assets/faucet_hero.png" alt="" />
+        </div>
+        <div className="ro-bg-overlay" aria-hidden="true" />
 
-      <div className="ro-content">
-        <button type="button" className="ro-back-btn" onClick={() => navigate('/dashboard')}>
-          <ArrowLeft size={16} /> Back
-        </button>
-
-        <h1 className="ro-title">Outage Reporting Center</h1>
+        <div className="ro-content">
+          <h1 className="ro-title">Outage Reporting Center</h1>
         <p className="ro-subtitle">Submit precise data so municipal teams can dispatch and restore faster.</p>
         <div className={`ro-live-status ro-live-status--${connectionStatus}`}>
           <span className="ro-live-dot" aria-hidden="true" />
@@ -279,7 +277,8 @@ export default function ReportOutage() {
         </div>
       </div>
 
-      <AppBottomNav active="report" />
-    </div>
+        <AppBottomNav active="report" />
+      </div>
+    </>
   );
 }

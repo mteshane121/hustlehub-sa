@@ -105,6 +105,100 @@ export function getAreaName(locationLabel) {
   return String(locationLabel || '').split(',')[0].trim() || 'this area';
 }
 
+function normalizeLocationText(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s,]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function getLocationParts(locationLabel) {
+  return String(locationLabel || '')
+    .split(',')
+    .map((part) => normalizeLocationText(part))
+    .filter((part) => part.length >= 3);
+}
+
+function formatCommunityReportTime(report) {
+  if (report.createdAtIso) {
+    const createdAt = new Date(report.createdAtIso).getTime();
+    const diffMs = Date.now() - createdAt;
+
+    if (Number.isFinite(diffMs) && diffMs >= 0) {
+      const minutes = Math.max(1, Math.round(diffMs / 60000));
+
+      if (minutes < 60) {
+        return `${minutes} min ago`;
+      }
+
+      const hours = Math.round(minutes / 60);
+      return `${hours} hr${hours === 1 ? '' : 's'} ago`;
+    }
+  }
+
+  return report.createdAt || 'Live now';
+}
+
+function getCommunityReportTone(report) {
+  const statusText = normalizeLocationText(`${report.waterStatus} ${report.electricityStatus}`);
+
+  if (statusText.includes('off') || statusText.includes('no supply') || statusText.includes('outage')) {
+    return 'alert';
+  }
+
+  if (statusText.includes('low') || statusText.includes('stage') || statusText.includes('pressure')) {
+    return 'watch';
+  }
+
+  return 'stable';
+}
+
+function getCommunityReportComment(report) {
+  const comment = report.comment || report.description || report.notes;
+
+  if (comment) {
+    return comment;
+  }
+
+  return `Water is ${String(report.waterStatus || 'unknown').toLowerCase()} and power is ${String(report.electricityStatus || 'unknown').toLowerCase()} in this area.`;
+}
+
+export function reportMatchesLocation(report, locationLabel) {
+  const reportText = normalizeLocationText(`${report.area || ''} ${report.location || ''}`);
+  const locationText = normalizeLocationText(locationLabel);
+  const locationParts = getLocationParts(locationLabel);
+
+  if (!reportText || !locationText) {
+    return false;
+  }
+
+  return [locationText, ...locationParts].some(
+    (part) => part && (reportText.includes(part) || part.includes(reportText)),
+  );
+}
+
+export function buildCommunityCommentsFeed(reports, locationLabel) {
+  return reports
+    .filter((report) => reportMatchesLocation(report, locationLabel))
+    .sort((left, right) => {
+      const leftTime = new Date(left.createdAtIso || left.createdAt || 0).getTime();
+      const rightTime = new Date(right.createdAtIso || right.createdAt || 0).getTime();
+      return (Number.isFinite(rightTime) ? rightTime : 0) - (Number.isFinite(leftTime) ? leftTime : 0);
+    })
+    .map((report) => ({
+      id: report.id,
+      area: report.area || report.location || locationLabel,
+      comment: getCommunityReportComment(report),
+      waterStatus: report.waterStatus || 'Unknown',
+      electricityStatus: report.electricityStatus || 'Unknown',
+      hasPhoto: Boolean(report.hasPhoto),
+      verifiedVotes: report.verifiedVotes || 0,
+      time: formatCommunityReportTime(report),
+      tone: getCommunityReportTone(report),
+    }));
+}
+
 export function buildUtilityReport(serviceName, summary, affectedPlaces, locationLabel) {
   const areaName = getAreaName(locationLabel);
   const leadStatus = affectedPlaces[0]?.status || 'Stable';
@@ -112,11 +206,12 @@ export function buildUtilityReport(serviceName, summary, affectedPlaces, locatio
 
   return {
     status: leadStatus,
+    condition: getUtilityConditionLabel(leadStatus, serviceName),
     summary: getShortReport(summary),
     meta:
       reportCount > 0
-        ? `${reportCount} nearby ${serviceName.toLowerCase()} updates around ${areaName}`
-        : `No nearby ${serviceName.toLowerCase()} incidents reported for ${areaName}`,
+        ? `Live condition monitoring for ${areaName}`
+        : `No active ${serviceName.toLowerCase()} incidents reported for ${areaName}`,
   };
 }
 
@@ -124,6 +219,55 @@ export function getBadgeClass(badge) {
   if (badge === 'STABLE') return 'stable';
   if (badge === 'WATCH') return 'watch';
   return 'alert';
+}
+
+export function getUtilityConditionLabel(status, serviceName) {
+  const normalizedStatus = String(status || '').toLowerCase();
+  const isWater = String(serviceName || '').toLowerCase().includes('water');
+  const numericMatch = normalizedStatus.match(/^\d{1,3}$/) || normalizedStatus.match(/(\d{1,3})\s*%/);
+
+  if (numericMatch) {
+    const healthValue = Number.parseInt(numericMatch[1] || numericMatch[0], 10);
+
+    if (Number.isFinite(healthValue)) {
+      if (healthValue >= 90) {
+        return isWater ? 'Water supply stable' : 'Power supply stable';
+      }
+
+      if (healthValue >= 80) {
+        return isWater ? 'Water monitoring' : 'Power monitoring';
+      }
+
+      return isWater ? 'Water outage' : 'Power outage';
+    }
+  }
+
+  if (
+    normalizedStatus.includes('outage') ||
+    normalizedStatus.includes('off') ||
+    normalizedStatus.includes('no supply')
+  ) {
+    return isWater ? 'Water outage' : 'Power outage';
+  }
+
+  if (normalizedStatus.includes('stage')) {
+    return 'Load shedding active';
+  }
+
+  if (
+    normalizedStatus.includes('low pressure') ||
+    normalizedStatus.includes('reduced pressure') ||
+    normalizedStatus.includes('watchlist') ||
+    normalizedStatus.includes('voltage watch') ||
+    normalizedStatus.includes('maintenance') ||
+    normalizedStatus.includes('intermittent') ||
+    normalizedStatus.includes('load balancing') ||
+    normalizedStatus.includes('stabilising')
+  ) {
+    return isWater ? 'Water monitoring' : 'Power monitoring';
+  }
+
+  return isWater ? 'Water supply stable' : 'Power supply stable';
 }
 
 export function getEditableProfile() {
@@ -146,11 +290,11 @@ export function buildChartInsight(profile, point) {
   const percent = bars[point.index];
 
   return {
-    label: `${isWater ? 'Water' : 'Electricity'} outage rate`,
+    label: `${isWater ? 'Water' : 'Electricity'} outage trend`,
     day: dayName,
     value: percent,
     tone: isWater ? 'water' : 'electricity',
-    summary: `${dayName} recorded a ${percent}% ${isWater ? 'water' : 'electricity'} outage rate in ${getAreaName(profile.label)}.`,
+    summary: `${dayName} showed the strongest ${isWater ? 'water' : 'electricity'} outage activity in ${getAreaName(profile.label)}.`,
   };
 }
 
@@ -251,7 +395,7 @@ export function buildUtilityAlertFeed(profile, locationLabel) {
       summary: profile.water.summary,
       status: profile.water.badge,
       time: 'Live now',
-      meta: `Health ${profile.water.health}%`,
+      meta: getUtilityConditionLabel(profile.water.summary, 'Water'),
       tone: getFeedTone('Water', profile.water.badge, profile.water.badge),
     },
     {
@@ -262,7 +406,7 @@ export function buildUtilityAlertFeed(profile, locationLabel) {
       summary: profile.electricity.summary,
       status: profile.electricity.badge,
       time: 'Live now',
-      meta: `Health ${profile.electricity.health}%`,
+      meta: getUtilityConditionLabel(profile.electricity.summary, 'Electricity'),
       tone: getFeedTone('Electricity', profile.electricity.badge, profile.electricity.badge),
     },
     ...liveAlerts,

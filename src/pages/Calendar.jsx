@@ -1,10 +1,9 @@
-import { ArrowLeft, CalendarDays, MapPin, Search } from 'lucide-react';
+import { CalendarDays, MapPin, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import BannerAd from '../components/BannerAd';
-import HydroLogo from '../components/HydroLogo';
-import ShareStatusButton from '../components/ShareStatusButton';
 import { getLocationProfile } from '../data/locationStatus';
 import { getLocationDetails, getNationalNotices } from '../data/utilityFeatures';
 import { formatLooseLocationLabel, forwardLookup, inferUtilityService } from './dashboard/utils';
@@ -274,7 +273,6 @@ function groupEventsByDate(events) {
 }
 
 export default function Calendar() {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const customLocationLabel = searchParams.get('label') || '';
   const savedLocations = getSavedLocations();
@@ -372,30 +370,14 @@ export default function Calendar() {
 
   return (
     <div className="feature-page">
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <select className="feature-select" value={location.id} onChange={(event) => handleLocationChange(event.target.value)}>
-          {locationOptions.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.nickname}: {option.label}
-            </option>
-          ))}
-        </select>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
-          <span className="feature-kicker">Real-time monthly outage calendar</span>
-          <h1>Affected dates for {monthLabel} around {location.label}</h1>
-          <p>
-            This calendar only shows dates in the current month that are affected right now or have planned outage activity.
-            You can also filter the view by the municipality closest to your tracked location.
-          </p>
-          <form className="feature-inline-actions" onSubmit={handleLocationSearch}>
+          <span className="feature-kicker">Outage calendar</span>
+          <h1>{monthLabel} schedule</h1>
+          <p>{location.label}</p>
+          <form className="calendar-search-form" onSubmit={handleLocationSearch}>
             <label>
               <span className="feature-kicker" style={{ display: 'block', marginBottom: '.45rem' }}>Search location</span>
               <div style={{ position: 'relative' }}>
@@ -410,14 +392,12 @@ export default function Calendar() {
                 />
               </div>
             </label>
-            <button type="submit" className="feature-primary-btn">
+            <button type="submit" className="calendar-search-btn">
+              <Search size={16} />
               {searchLoading ? 'Searching...' : 'Search location'}
             </button>
           </form>
           {searchError ? <p className="feature-help-text">{searchError}</p> : null}
-          <div className="feature-actions">
-            <ShareStatusButton text={location.shareCard} />
-          </div>
         </section>
 
         <BannerAd />

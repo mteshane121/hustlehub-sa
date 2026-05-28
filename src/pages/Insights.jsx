@@ -1,8 +1,8 @@
-import { ArrowLeft, BrainCircuit, Sparkles } from 'lucide-react';
+import { BrainCircuit, Sparkles } from 'lucide-react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import BannerAd from '../components/BannerAd';
-import HydroLogo from '../components/HydroLogo';
 import { getLocationDetails } from '../data/utilityFeatures';
 import { getSavedLocations } from '../utils/featureStore';
 import './FeaturePages.css';
@@ -16,23 +16,7 @@ export default function Insights() {
 
   return (
     <div className="feature-page">
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <select className="feature-select" value={activeId} onChange={(event) => setSearchParams({ location: event.target.value })}>
-          {savedLocations.map((item) => {
-            const option = getLocationDetails(item.id);
-            return (
-              <option key={item.id} value={item.id}>
-                {option.nickname}: {option.label}
-              </option>
-            );
-          })}
-        </select>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
@@ -42,6 +26,19 @@ export default function Insights() {
             These insight cards surface repeating utility relationships in each area, including how often water
             disruptions trail electricity outages and how restoration timing differs by corridor.
           </p>
+          <label>
+            <span className="feature-kicker" style={{ display: 'block', marginBottom: '.45rem' }}>Tracked location</span>
+            <select className="feature-select" value={activeId} onChange={(event) => setSearchParams({ location: event.target.value })}>
+              {savedLocations.map((item) => {
+                const option = getLocationDetails(item.id);
+                return (
+                  <option key={item.id} value={item.id}>
+                    {option.nickname}: {option.label}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
         </section>
 
         <BannerAd />

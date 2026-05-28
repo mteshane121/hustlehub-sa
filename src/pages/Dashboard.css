@@ -490,6 +490,10 @@
   border: 1px solid rgba(255,255,255,.07);
   border-radius: .85rem;
   padding: 1rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  min-height: 100%;
 }
 
 .dash-clickable-card {
@@ -554,30 +558,81 @@
   margin: 0 0 .3rem;
 }
 
-.dash-health-value {
-  font-family: 'Outfit', sans-serif;
-  font-size: 2.6rem;
-  font-weight: 900;
-  color: #26e2eb;
-  margin: 0;
-  line-height: 1;
+.dash-health-status {
+  display: grid;
+  gap: .3rem;
+  padding: .85rem .9rem;
+  margin-top: .1rem;
+  border-radius: .8rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.02));
+  border: 1px solid rgba(255,255,255,.06);
 }
 
-.dash-health-value.elec {
+.dash-health-status-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+}
+
+.dash-health-status-label {
+  font-size: .58rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.dash-health-status-value {
+  margin: 0;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #e2e8f0;
+}
+
+.dash-health-status-value.elec {
+  color: #fde047;
+}
+
+.dash-health-status-chip {
+  flex-shrink: 0;
+  font-size: .58rem;
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: .28rem .55rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.08);
+  background: rgba(255,255,255,.04);
+  color: #cbd5e1;
+}
+
+.dash-health-status-chip.stable {
+  background: rgba(52,211,153,.13);
+  border-color: rgba(52,211,153,.2);
+  color: #34d399;
+}
+
+.dash-health-status-chip.watch {
+  background: rgba(250,204,21,.13);
+  border-color: rgba(250,204,21,.2);
   color: #facc15;
 }
 
-.dash-health-unit {
-  font-size: 1.2rem;
-  font-weight: 700;
-  vertical-align: top;
-  line-height: 2;
+.dash-health-status-chip.alert {
+  background: rgba(239,68,68,.13);
+  border-color: rgba(239,68,68,.2);
+  color: #f87171;
 }
 
 .dash-health-report {
   display: grid;
   gap: .22rem;
-  margin-top: .8rem;
+  margin-top: 0;
+  padding-top: .8rem;
+  border-top: 1px solid rgba(255,255,255,.06);
 }
 
 .dash-health-report-label {
@@ -1107,10 +1162,44 @@
   line-height: 1.5;
 }
 
+.dash-community-comment {
+  border-color: rgba(38,226,235,.16);
+}
+
 .dash-alert-feed-meta span {
   color: #94a3b8;
   font-size: .68rem;
   font-weight: 700;
+}
+
+.dash-alert-feed-empty {
+  border-radius: .9rem;
+  border: 1px dashed rgba(148,163,184,.24);
+  background: rgba(255,255,255,.025);
+  padding: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  color: #94a3b8;
+}
+
+.dash-alert-feed-empty svg {
+  flex-shrink: 0;
+  color: #26e2eb;
+}
+
+.dash-alert-feed-empty strong {
+  display: block;
+  color: #e2e8f0;
+  font-size: .86rem;
+  margin-bottom: .2rem;
+}
+
+.dash-alert-feed-empty p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: .76rem;
+  line-height: 1.5;
 }
 
 .dash-affected-head {
@@ -1588,6 +1677,7 @@
 .dash-page-light .dash-map-caption,
 .dash-page-light .dash-health-report-meta,
 .dash-page-light .dash-health-report-label,
+.dash-page-light .dash-health-status-label,
 .dash-page-light .dash-alert-feed-meta span,
 .dash-page-light .dash-map-location-card small,
 .dash-page-light .dash-affected-list small {
@@ -1619,12 +1709,22 @@
 
 .dash-page-light .dash-location-value,
 .dash-page-light .dash-affected-list p,
-.dash-page-light .dash-health-report-status,
+.dash-page-light .dash-health-status-value,
 .dash-page-light .dash-health-report-copy,
 .dash-page-light .dash-alert-feed-item p,
 .dash-page-light .dash-map-location-card p,
 .dash-page-light .dash-account-field span {
   color: #0f172a;
+}
+
+.dash-page-light .dash-health-report {
+  border-top-color: rgba(15,23,42,.08);
+}
+
+.dash-page-light .dash-health-status-chip {
+  background: rgba(255,255,255,.92);
+  border-color: rgba(15,23,42,.1);
+  box-shadow: 0 6px 16px rgba(15,23,42,.08);
 }
 
 .dash-page-light .dash-search-input-wrap input,
@@ -1686,7 +1786,12 @@
 
 .dash-page-light .dash-detail-places article,
 .dash-page-light .dash-affected-list article,
-.dash-page-light .dash-alert-feed-item {
+.dash-page-light .dash-alert-feed-item,
+.dash-page-light .dash-alert-feed-empty {
   border-color: rgba(15,23,42,.12);
   background: rgba(248,250,252,.9);
+}
+
+.dash-page-light .dash-alert-feed-empty strong {
+  color: #0f172a;
 }

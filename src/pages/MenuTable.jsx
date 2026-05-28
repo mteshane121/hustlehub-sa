@@ -1,5 +1,6 @@
-import { ArrowLeft, Bot, Table2 } from 'lucide-react';
+import { Bot, Table2 } from 'lucide-react';
 import { useNavigate, useParams } from 'react-router-dom';
+import AppTopBar from '../components/AppTopBar';
 import './MenuTable.css';
 
 const TABLE_CONFIG = {
@@ -67,10 +68,7 @@ export default function MenuTable() {
 
   return (
     <div className="menu-table-page">
-      <button type="button" className="page-back-btn" onClick={() => navigate(-1)}>
-        <ArrowLeft size={16} />
-        Back
-      </button>
+      <AppTopBar />
 
       <main className="menu-table-shell">
         <section className="menu-table-head">

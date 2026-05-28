@@ -2,6 +2,7 @@ import {
   Droplets,
   Loader,
   Menu,
+  MessageSquare,
   Minus,
   Navigation,
   Plus,
@@ -9,22 +10,28 @@ import {
   User,
   Zap,
 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import HydroLogo from '../../components/HydroLogo';
 import { MAP_STYLE_OPTIONS, QUICK_ACTIONS } from './constants';
 import { goTo } from '../../utils/navigation';
 import {
+  COMMUNITY_REPORTS_UPDATED_EVENT,
+  getStructuredReports,
+} from '../../utils/featureStore';
+import {
   formatCoordinatePair,
-  buildUtilityAlertFeed,
+  buildCommunityCommentsFeed,
   getAreaName,
   getBadgeClass,
   hasLocationCoordinates,
+  getUtilityConditionLabel,
 } from './utils';
 
 const HEALTH_CARD_CONFIG = [
   {
     key: 'water',
-    label: 'Water Grid Health',
-    reportLabel: 'Water report',
+    label: 'Water Service Status',
+    reportLabel: 'Latest update',
     detailType: 'water',
     tapHint: 'Tap for full water details',
     Icon: Droplets,
@@ -33,8 +40,8 @@ const HEALTH_CARD_CONFIG = [
   },
   {
     key: 'electricity',
-    label: 'Electric Grid Health',
-    reportLabel: 'Electricity report',
+    label: 'Electricity Service Status',
+    reportLabel: 'Latest update',
     detailType: 'electricity',
     tapHint: 'Tap for full electricity details',
     Icon: Zap,
@@ -185,13 +192,19 @@ export function DashboardHealthCards({ profile, waterReport, electricityReport, 
               <span className={`dash-badge ${getBadgeClass(utility.badge)}`}>{utility.badge}</span>
             </div>
             <p className="dash-health-label">{card.label}</p>
-            <p className={`dash-health-value ${card.unitClassName}`.trim()}>
-              {utility.health}
-              <span className="dash-health-unit">%</span>
-            </p>
+            <div className="dash-health-status">
+              <span className="dash-health-status-label">Current condition</span>
+              <div className="dash-health-status-row">
+                <p className={`dash-health-status-value ${card.unitClassName}`.trim()}>
+                  {report.condition || getUtilityConditionLabel(report.status, card.key)}
+                </p>
+                <span className={`dash-health-status-chip ${getBadgeClass(utility.badge)}`}>
+                  {report.status}
+                </span>
+              </div>
+            </div>
             <div className="dash-health-report">
               <span className="dash-health-report-label">{card.reportLabel}</span>
-              <p className="dash-health-report-status">{report.status}</p>
               <p className="dash-health-report-copy">{report.summary}</p>
               <p className="dash-health-report-meta">{report.meta}</p>
             </div>
@@ -331,41 +344,61 @@ export function DashboardAffectedPlacesCard({ affectedPlaces }) {
   );
 }
 
-export function DashboardAlertsFeedCard({ activeArea, profile }) {
-  const alertFeed = buildUtilityAlertFeed(profile, activeArea).slice(0, 8);
+export function DashboardAlertsFeedCard({ activeArea }) {
+  const [reports, setReports] = useState(getStructuredReports);
+  const communityComments = useMemo(
+    () => buildCommunityCommentsFeed(reports, activeArea),
+    [activeArea, reports],
+  );
+
+  useEffect(() => {
+    const syncReports = () => setReports(getStructuredReports());
+
+    window.addEventListener(COMMUNITY_REPORTS_UPDATED_EVENT, syncReports);
+    return () => window.removeEventListener(COMMUNITY_REPORTS_UPDATED_EVENT, syncReports);
+  }, []);
 
   return (
     <div className="dash-alert-feed-card">
       <div className="dash-alert-feed-head">
         <div>
-          <p className="dash-chart-kicker">Local utility feed</p>
-          <h2 className="dash-chart-title">Water and electricity alerts for {getAreaName(activeArea)}</h2>
+          <h2 className="dash-chart-title">Comments left by the community</h2>
         </div>
-        <span className="dash-alert-feed-chip">Showing live and planned updates</span>
+        <span className="dash-alert-feed-chip">Live near {getAreaName(activeArea)}</span>
       </div>
 
       <p className="dash-chart-summary">
-        This section shows the alerts that matter for your tracked area: current service status, nearby live issues, and planned notices.
+        Showing community reports that match your searched or detected location.
       </p>
 
       <div className="dash-alert-feed-list">
-        {alertFeed.map((item) => (
-          <article key={item.id} className="dash-alert-feed-item">
+        {communityComments.map((item) => (
+          <article key={item.id} className="dash-alert-feed-item dash-community-comment">
             <div className="dash-alert-feed-item-head">
               <div>
-                <p className="dash-alert-feed-source">{item.source}</p>
-                <strong>{item.title}</strong>
+                <strong>{item.area}</strong>
               </div>
-              <span className={`dash-badge ${item.tone}`}>{item.service}</span>
+              <span className={`dash-badge ${item.tone}`}>{item.time}</span>
             </div>
-            <p>{item.summary}</p>
+            <p>{item.comment}</p>
             <div className="dash-alert-feed-meta">
-              <span>{item.status}</span>
-              <span>{item.time}</span>
-              <span>{item.meta}</span>
+              <span>Water: {item.waterStatus}</span>
+              <span>Power: {item.electricityStatus}</span>
+              <span>{item.hasPhoto ? 'Photo attached' : 'No photo'}</span>
+              <span>{item.verifiedVotes} verification{item.verifiedVotes === 1 ? '' : 's'}</span>
             </div>
           </article>
         ))}
+
+        {communityComments.length === 0 ? (
+          <article className="dash-alert-feed-empty">
+            <MessageSquare size={18} />
+            <div>
+              <strong>No community comments yet for {getAreaName(activeArea)}</strong>
+              <p>Reports submitted for this searched or detected location will appear here in real time.</p>
+            </div>
+          </article>
+        ) : null}
       </div>
     </div>
   );

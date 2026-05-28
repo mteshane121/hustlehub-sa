@@ -9,7 +9,7 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { buildUtilityAlertFeed } from '../pages/dashboard/utils';
+import { buildUtilityAlertFeed, getUtilityConditionLabel } from '../pages/dashboard/utils';
 import './AIAssistantWidget.css';
 
 const QUICK_PROMPTS = [
@@ -96,11 +96,11 @@ function buildAssistantReply(input, context, attachments) {
   }
 
   if (/(water|tap|pipe|pressure)/.test(query)) {
-    return `${activeArea} water health is ${profile.water.health}% with a ${profile.water.badge.toLowerCase()} status. ${profile.water.summary} ${buildIncidentSummary(profile, 'Water')}${attachmentsNote}`;
+    return `${activeArea} water condition is ${getUtilityConditionLabel(profile.water.summary, 'Water').toLowerCase()}. ${profile.water.summary} ${buildIncidentSummary(profile, 'Water')}${attachmentsNote}`;
   }
 
   if (/(electric|power|lights|load|grid)/.test(query)) {
-    return `${activeArea} electricity health is ${profile.electricity.health}% with a ${profile.electricity.badge.toLowerCase()} status. ${profile.electricity.summary} ${buildIncidentSummary(profile, 'Electricity')}${attachmentsNote}`;
+    return `${activeArea} electricity condition is ${getUtilityConditionLabel(profile.electricity.summary, 'Electricity').toLowerCase()}. ${profile.electricity.summary} ${buildIncidentSummary(profile, 'Electricity')}${attachmentsNote}`;
   }
 
   if (/(nearby|issue|outage|problem|hotspot|map|location|where)/.test(query)) {
@@ -330,8 +330,8 @@ export default function AIAssistantWidget({ activeArea, profile, userName }) {
 
           <div className="ai-assist__context">
             <span className="ai-assist__status">Live on {activeArea}</span>
-            <span>Water {profile.water.health}%</span>
-            <span>Electricity {profile.electricity.health}%</span>
+            <span>Water: {getUtilityConditionLabel(profile.water.summary, 'Water')}</span>
+            <span>Electricity: {getUtilityConditionLabel(profile.electricity.summary, 'Electricity')}</span>
           </div>
 
           <div className="ai-assist__messages">

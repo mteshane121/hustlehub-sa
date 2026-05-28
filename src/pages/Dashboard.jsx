@@ -262,7 +262,6 @@ export default function Dashboard() {
 
         <DashboardAlertsFeedCard
           activeArea={activeArea}
-          profile={profile}
         />
       </div>
 

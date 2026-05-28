@@ -1,7 +1,7 @@
-import { ArrowLeft, Droplets, Layers3, MapPinned, Zap } from 'lucide-react';
+import { Droplets, Layers3, MapPinned, Zap } from 'lucide-react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
-import HydroLogo from '../components/HydroLogo';
+import AppTopBar from '../components/AppTopBar';
 import InterstitialAdModal from '../components/InterstitialAdModal';
 import ShareStatusButton from '../components/ShareStatusButton';
 import { getLocationDetails } from '../data/utilityFeatures';
@@ -30,27 +30,7 @@ export default function Maps() {
         <InterstitialAdModal kind="maps" />
       ) : null}
 
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <select
-          className="feature-select"
-          value={activeId}
-          onChange={(event) => setSearchParams({ location: event.target.value, mode, style })}
-        >
-          {savedLocations.map((item) => {
-            const option = getLocationDetails(item.id);
-            return (
-              <option key={item.id} value={item.id}>
-                {option.nickname}: {option.label}
-              </option>
-            );
-          })}
-        </select>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
@@ -62,6 +42,23 @@ export default function Maps() {
             Switch between standard and satellite-style map views and overlay outage zones, pipelines, and substations
             where available. Ads are intentionally excluded during active emergency navigation.
           </p>
+          <label>
+            <span className="feature-kicker" style={{ display: 'block', marginBottom: '.45rem' }}>Tracked location</span>
+            <select
+              className="feature-select"
+              value={activeId}
+              onChange={(event) => setSearchParams({ location: event.target.value, mode, style })}
+            >
+              {savedLocations.map((item) => {
+                const option = getLocationDetails(item.id);
+                return (
+                  <option key={item.id} value={item.id}>
+                    {option.nickname}: {option.label}
+                  </option>
+                );
+              })}
+            </select>
+          </label>
           <div className="feature-actions">
             <button
               type="button"

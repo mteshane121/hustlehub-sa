@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { motion as Motion } from 'framer-motion';
 import {
-  ArrowLeft,
-  Droplets,
   MapPin,
   AlertTriangle,
   Clock,
@@ -15,6 +13,7 @@ import {
   Download,
 } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import AppTopBar from '../components/AppTopBar';
 import './Support.css';
 
 const provinces = [
@@ -167,26 +166,10 @@ export default function Support() {
 
   return (
     <div className="support-page">
-      <button type="button" className="page-back-btn" onClick={() => navigate(-1)}>
-        <ArrowLeft size={16} />
-        Back
-      </button>
+      <AppTopBar />
 
       <div className="support-page-glow support-page-glow-left" aria-hidden="true" />
       <div className="support-page-glow support-page-glow-right" aria-hidden="true" />
-
-      <nav className="support-topbar">
-        <div className="support-topbar-inner">
-          <button type="button" className="support-brand" onClick={() => navigate('/dashboard')}>
-            <Droplets size={22} />
-            <span>HydroAlert</span>
-          </button>
-
-          <button type="button" onClick={() => navigate('/login')} className="support-signin-btn">
-            Sign In
-          </button>
-        </div>
-      </nav>
 
       <main className="support-shell">
         <div className="support-hero-grid">

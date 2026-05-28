@@ -1,9 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { motion as Motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Search, TriangleAlert, Navigation, Loader, X } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Search, TriangleAlert, Navigation, Loader, X } from 'lucide-react';
 import { getAllProvinces, getMunicipalities, getAreas, getStreets } from '../data/locationData';
-import HydroLogo from '../components/HydroLogo';
+import AppTopBar from '../components/AppTopBar';
 
 const OUTAGE_DATA = [
   { id: 'WW-2041', street: 'Paul Kruger Street',      area: 'Pretoria Central',  municipality: 'City of Tshwane',                    province: 'Gauteng',         reportType: 'Total Outage', durationBucket: '1-24 Hours', outageStart: '16 Apr 2026, 08:00', expectedRestore: '16 Apr 2026, 18:30', status: 'Scheduled' },
@@ -35,8 +34,6 @@ function fuzzyMatch(item, query) {
 }
 
 export default function Location() {
-  const navigate = useNavigate();
-
   // ── GPS location ──
   const [gpsLoading, setGpsLoading] = useState(false);
   const [gpsLabel, setGpsLabel]     = useState(null);
@@ -129,18 +126,7 @@ export default function Location() {
       <div style={{ position: 'fixed', top: 0, left: 0, right: 0, height: '500px', background: 'linear-gradient(to bottom, rgba(6,182,212,0.08), transparent)', pointerEvents: 'none' }} />
       <div style={{ position: 'fixed', top: '20%', right: '10%', width: '600px', height: '600px', background: 'rgba(37,99,235,0.07)', borderRadius: '50%', filter: 'blur(120px)', pointerEvents: 'none' }} />
 
-      {/* ── NAV ── */}
-      <nav style={{ padding: '1.1rem 1.5rem', position: 'sticky', top: 0, zIndex: 50, background: 'rgba(5,8,10,0.9)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(255,255,255,0.05)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <button onClick={() => navigate(-1)} style={{ background: 'none', border: 'none', color: '#64748b', display: 'flex', alignItems: 'center', gap: '0.4rem', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 500, fontFamily: 'inherit' }}>
-          <ArrowLeft size={16} /> Back
-        </button>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <HydroLogo size="small" />
-        </div>
-        <button onClick={() => navigate('/login')} style={{ background: 'rgba(34,211,238,0.08)', border: '1px solid rgba(34,211,238,0.2)', color: '#22d3ee', padding: '0.45rem 1.2rem', borderRadius: '9999px', fontSize: '0.78rem', fontWeight: 700, cursor: 'pointer', fontFamily: 'inherit' }}>
-          Sign In
-        </button>
-      </nav>
+      <AppTopBar />
 
       <main style={{ maxWidth: '1100px', margin: '0 auto', padding: '2.5rem 1.25rem 5rem' }}>
 

@@ -1,9 +1,9 @@
-import { ArrowLeft, Bell, MapPin } from 'lucide-react';
+import { Bell, MapPin } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppBottomNav from '../components/AppBottomNav';
+import AppTopBar from '../components/AppTopBar';
 import BannerAd from '../components/BannerAd';
-import HydroLogo from '../components/HydroLogo';
 import NativeAdCard from '../components/NativeAdCard';
 import { getLocationProfile } from '../data/locationStatus';
 import { getNationalNotices } from '../data/utilityFeatures';
@@ -90,16 +90,7 @@ export default function Notices() {
 
   return (
     <div className="feature-page">
-      <header className="feature-topbar">
-        <button type="button" className="feature-back" onClick={() => navigate(-1)}>
-          <ArrowLeft size={16} />
-          Back
-        </button>
-        <span className="feature-brand"><HydroLogo size="small" /></span>
-        <button type="button" className="feature-back" onClick={() => navigate('/dashboard')}>
-          Home
-        </button>
-      </header>
+      <AppTopBar />
 
       <main className="feature-shell">
         <section className="feature-hero">
